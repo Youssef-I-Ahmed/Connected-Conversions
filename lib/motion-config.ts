@@ -1,7 +1,8 @@
 // Every effect has a switch here. Turn one off and the page falls back to the plain Figma layout.
 export const motion = {
+  heroScroll: true, // Home: the 3D emblem that shakes hands and becomes the building, one scroll at a time (lib/hero)
   typewriter: true, // Figma: page titles type themselves once
-  appear: true, // Figma: the About block on Home rises in
+  appear: true, // the service cards on Home rise in and a hand takes each one
   cardHover: true, // Figma: cards and buttons scale under the mouse
   navFold: true, // desktop: header folds into one round button past the top (false: it hides and comes back)
   foldMark: 'lines' as 'lines' | 'bars' | 'hand', // what that button shows: 'lines' = a menu icon of the hand, its fingers tapping for as long as it is open (as the waves run on Connected Flow), 'bars' = a menu icon of four stripes drawn from the hand, 'hand' = the hand of the emblem itself

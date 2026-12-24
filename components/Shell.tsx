@@ -6,11 +6,14 @@ import { copy, type Lang } from "@/lib/site";
 import "@/app/globals.css";
 import "@/app/header.css";
 import "@/app/pages.css";
+import "@/app/hero.css";
 import "@/app/footer.css";
 import "@/app/cursor.css";
 
 // Runs before the first paint, so elements that animate in never flash.
-const early = "if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('moves')";
+// hero-wait: Home opens in the hero's dark room until components/Hero.tsx has the 3D ready, six seconds at most.
+const wait = motion.heroScroll ? "if(/^\\/(ar\\/?)?$/.test(location.pathname)){c.add('hero-wait');setTimeout(()=>c.contains('hero-on')||c.remove('hero-wait'),6000)}" : "";
+const early = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=document.documentElement.classList;c.add('moves');${wait}}`;
 const flags = Object.entries(motion).filter(([, on]) => on).map(([k]) => `fx-${k}`).join(" ");
 
 export function Shell({ lang, children }: { lang: Lang; children: ReactNode }) {

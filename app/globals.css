@@ -12,7 +12,7 @@ html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
 body { margin: 0; overflow-x: clip; background: var(--paper); color: var(--ink); font-family: var(--f-inter), sans-serif; -webkit-font-smoothing: antialiased; }
 :lang(ar) { font-family: var(--f-alexandria), sans-serif; letter-spacing: 0 !important; }
 :lang(en) { font-family: var(--f-inter), var(--f-alexandria), sans-serif; }
-h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 a { color: inherit; text-decoration: none; }
 img, svg { display: block; }

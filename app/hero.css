@@ -1,0 +1,61 @@
+/* Home hero. First the plain hero (no 3D, reduced motion), then what lib/hero adds on top of it.
+   Sizes: --u here is the 1440 frame's own pixel, never larger. The phone layout starts at 900px, where lib/hero expects it. */
+.hero { --u: min(1px, calc(100vw / 1440)); position: relative; height: calc(832 * var(--u)); min-height: 560px; overflow: hidden; letter-spacing: -.005em; }
+@media (min-width: 1441px) { .hero { height: min(57.8vw, max(832px, 100svh)); } }
+.hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.hero-copy { position: absolute; inset-inline-start: calc(92.6 * var(--u)); top: 32%; }
+.hero h1 { font-size: calc(56 * var(--u)); font-weight: 700; line-height: 1.107; letter-spacing: -.02em; text-transform: uppercase; }
+.hero-sub { margin-top: calc(23 * var(--u)); font-size: calc(24 * var(--u)); line-height: 1.46; text-transform: uppercase; color: #7a565b; }
+.hero .btn { display: inline-flex; align-items: center; justify-content: center; height: calc(46 * var(--u)); min-height: 40px; margin-top: calc(33 * var(--u)); padding: 0 calc(16 * var(--u)); border-radius: 10px; font-size: max(13px, calc(15 * var(--u))); font-weight: 400; white-space: nowrap; transition: background-color .25s, scale .3s cubic-bezier(.34,1.56,.64,1); }
+.hero .btn:is(:hover, :focus-visible) { background: #6d1c26; }
+:lang(ar) .hero h1 { line-height: 1.35; }
+/* the building fills the right of the picture, so on desktop the Arabic text keeps the open sky on the left, aligned right:
+   a little smaller and further out than the English, or its right edge would lie on the building */
+@media (min-width: 901px) {
+  [dir=rtl] .hero-copy { inset-inline: auto; left: calc(64 * var(--u)); }
+  [dir=rtl] .hero h1 { font-size: calc(50 * var(--u)); }
+}
+
+@media (max-width: 900px) {
+  /* the words stand on the sky, the building under them */
+  .hero { height: min(760px, 100svh); background: #dce8f1; }
+  .hero-img { top: auto; bottom: 0; height: 74%; object-position: 41% 50%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#e6edf4 27%, rgb(230 237 244 / .7) 36%, rgb(230 237 244 / 0) 48%); }
+  .hero-copy { z-index: 1; inset-inline: 24px; top: 104px; }
+  .hero h1 { font-size: clamp(34px, 10.4vw, 46px); }
+  .hero-sub { margin-top: 10px; font-size: 18px; color: var(--ink); }
+  .hero .btn { height: 46px; margin-top: 14px; padding: 0 18px; font-size: 15px; }
+}
+
+/* ---------- The scroll story (switch: heroScroll) ----------
+   On <html>: hero-wait until the 3D is ready, hero-on while it runs, hero-night in the dark room, hero-flat once it is the photo. */
+.hero-wait .hero-img { opacity: 0; }
+.hero-room { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hero-room, .hero-wait .hero { background: radial-gradient(52% 58% at 69% 46%, rgb(146 34 54 / .8), rgb(146 34 54 / 0) 100%), linear-gradient(#32080f 0%, #491017 56%, #2a060c 72%, #170306 100%); }
+.hero-hand { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.hero-on .hero-track { position: relative; height: calc(max(100svh, 560px) * 3); } /* the open hand, the grip, the building */
+.hero-on .hero-track .hero, .hero-wait .hero { height: max(100svh, 560px); }
+.hero-on .hero-track .hero { position: sticky; top: 0; }
+.hero-on .hero-copy { z-index: 3; }
+.hero-on:not(.hero-flat) :is(.hero-copy, .hero-room, .hero-hand) { will-change: opacity; } /* ready before the first fade, not during it */
+@media (max-width: 900px) {
+  .hero-on .hero-track { height: 300lvh; }
+  .hero-on .hero-track .hero, .hero-wait .hero { height: 100lvh; }
+  .hero-wait .hero::after { content: none; }
+  .hero-room, .hero-wait .hero { background: radial-gradient(90% 38% at 50% 64%, rgb(146 34 54 / .8), rgb(146 34 54 / 0) 100%), linear-gradient(#32080f 0%, #491017 66%, #2a060c 80%, #170306 100%); }
+}
+
+/* on the dark: the words, the button and the header at rest turn light */
+:is(.hero-night, .hero-wait) .hero :is(h1, .hero-sub) { color: #fff; }
+:is(.hero-night, .hero-wait) .hero-sub { opacity: .8; }
+:is(.hero-night, .hero-wait) .hero .btn { background: #fff; color: var(--ink); }
+:is(.hero-night, .hero-wait) .header:not([data-folded], [data-menu]) .logo { color: #fff; }
+@media (min-width: 768px) {
+  :is(.hero-night, .hero-wait) .header:not([data-folded]) nav { background: rgb(255 255 255 / .1); color: #fff; }
+  :is(.hero-night, .hero-wait) .header:not([data-folded]) nav a[aria-current]::before { background: rgb(255 255 255 / .18); }
+  :is(.hero-night, .hero-wait) .header:not([data-folded]) .lang-desk { background: rgb(255 255 255 / .1); color: #fff; }
+}
+@media (max-width: 767px) {
+  :is(.hero-night, .hero-wait) .header:not([data-menu]) .burger { border-color: rgb(255 255 255 / .35); background: rgb(255 255 255 / .1); }
+  :is(.hero-night, .hero-wait) .header:not([data-menu]) .burger span { background: #fff; }
+}

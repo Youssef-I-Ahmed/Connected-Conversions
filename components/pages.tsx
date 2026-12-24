@@ -1,43 +1,45 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BAND, DIVIDER, MAIL, PHONE, PIN, TAB } from "@/lib/art";
+import { BAND, MAIL, PHONE, PIN, TAB } from "@/lib/art";
 import { COMPANIES, CONTACT, href, type Lang } from "@/lib/site";
 import type { Copy } from "@/i18n/en";
 import { Art } from "./Art";
 import { ContactForm } from "./ContactForm";
+import { Hero } from "./Hero";
 
 type Props = { t: Copy; lang: Lang };
 
 const Title = ({ children, as: H = "h1" }: { children: string; as?: "h1" | "h2" }) => <H className="title" data-type><span className="line">{children}</span></H>;
 
 /** White card with the emblem's hand holding its top edge. */
-const HandCard = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <article className={`hand-card ${className}`}><Art art={TAB} className="tab" />{children}</article>
+const HandCard = ({ children, appear }: { children: ReactNode; appear?: boolean }) => (
+  <article className="hand-card" data-appear={appear ? "" : undefined}><Art art={TAB} className="tab" />{children}</article>
 );
+
+/** The six services, on their own page and on Home. appear: a hand brings each card in. */
+function ServiceCards({ t, appear }: { t: Copy["services"]; appear?: boolean }) {
+  const [Name, Areas] = appear ? (["h3", "h4"] as const) : (["h2", "h3"] as const);
+  return (
+    <div className="services-grid">
+      {t.items.map((s, i) => (
+        <HandCard key={s.title} appear={appear}>
+          <Name className="service-name">{i + 1}. {s.title}</Name>
+          <p>{s.text}</p>
+          <Areas className="service-areas">{t.areas}</Areas>
+          <ul>{s.areas.map((a) => <li key={a}>{a}</li>)}</ul>
+        </HandCard>
+      ))}
+    </div>
+  );
+}
 
 export function Home({ t, lang }: Props) {
   return (
     <>
-      <section className="hero">
-        <picture><source srcSet="/assets/hero.webp" type="image/webp" /><img src="/assets/hero.jpg" alt="" width={1376} height={768} fetchPriority="high" /></picture>
-        <div className="hero-text">
-          <h1 data-type>{t.hero.title.map((l) => <span className="line" key={l}>{l}</span>)}</h1>
-          <p>{t.hero.sub.map((l) => <span className="line" key={l}>{l}</span>)}</p>
-          <Link className="btn" href={href(lang, "connect")}>{t.hero.cta}</Link>
-        </div>
-      </section>
-      <div className="home-top">
-        <section className="home-about" data-appear>
-          <Title as="h2">{t.about.title}</Title>
-          <p className="body">{t.about.text}</p>
-        </section>
-      </div>
-      <section className="home-vm">
-        <Art art={DIVIDER} className="divider" />
-        <div className="home-vm-in" data-dark>
-          <article className="dark-card"><h3>{t.about.vision}</h3><p>{t.about.visionText}</p></article>
-          <article className="dark-card"><h3>{t.about.mission}</h3><p>{t.about.missionText}</p></article>
-        </div>
+      <Hero t={t.hero} lang={lang} />
+      <section className="services home-services">
+        <Title as="h2">{t.services.title}</Title>
+        <ServiceCards t={t.services} appear />
       </section>
     </>
   );
@@ -75,16 +77,7 @@ export function Services({ t }: Props) {
   return (
     <section className="page services">
       <Title>{t.services.title}</Title>
-      <div className="services-grid">
-        {t.services.items.map((s, i) => (
-          <HandCard key={s.title}>
-            <h2>{i + 1}. {s.title}</h2>
-            <p>{s.text}</p>
-            <h3>{t.services.areas}</h3>
-            <ul>{s.areas.map((a) => <li key={a}>{a}</li>)}</ul>
-          </HandCard>
-        ))}
-      </div>
+      <ServiceCards t={t.services} />
     </section>
   );
 }
