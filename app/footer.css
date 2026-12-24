@@ -1,0 +1,91 @@
+/* Sizes come from SITE-STANDARDS.md: every number is multiplied by its unit. */
+:root{
+  --ft:min(1px,calc(100vw / 1280));
+  --fu:max(calc(100vw / 1280 * .8),min(calc(100vw / 1280),calc(100svh / 814)));
+  --fm:min(calc(100vw / 375),1.6px);
+}
+
+.ft{--bg:#f3eaeb;--brown:#491017;--faint:rgba(0,0,0,.55);--line:rgba(0,0,0,.1);--word:#491017;--word-2:#a0525c;position:relative;background:var(--bg);color:var(--brown);overflow:clip}
+.ft h2,.ft h3,.ft p,.ft ul{margin:0;padding:0;list-style:none}
+.ft-top{width:calc(1177*var(--ft));margin:0 auto;padding:calc(55*var(--ft)) 0 calc(30*var(--ft));border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) calc(268*var(--ft)) calc(74*var(--ft))}
+.ft-id{display:flex;align-items:center;gap:calc(18*var(--ft))}
+.ft-id svg{width:calc(96*var(--ft));height:calc(50*var(--ft));flex:none}
+.ft-id h2{font:800 calc(44*var(--ft))/1.1 var(--f-alexandria),sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+.ft .ft-tag{font-size:calc(21*var(--ft));font-weight:500;letter-spacing:.04em;line-height:1.45;margin-top:calc(15*var(--ft))}
+.ft-group{display:inline-flex;align-items:center;gap:6px;margin-top:calc(14*var(--ft));font-size:calc(14.9*var(--ft));font-weight:600;line-height:1.45;text-transform:uppercase;color:var(--brown)}
+.ft-group svg{width:calc(12*var(--ft));height:calc(12*var(--ft));transition:translate .3s cubic-bezier(.2,.8,.2,1)}
+/* every 5 seconds the arrow leaves through its top right corner and comes back in from the bottom left */
+@media (prefers-reduced-motion:no-preference){
+  .ft-group path{animation:ft-arrow 5s infinite}
+}
+@keyframes ft-arrow{
+  0%,84%{transform:none;animation-timing-function:cubic-bezier(.6,0,.8,.3)}
+  91%{transform:translate(10px,-10px);animation-timing-function:step-end}
+  91.01%{transform:translate(-10px,10px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  100%{transform:none}
+}
+.ft-social{display:flex;gap:calc(16*var(--ft));margin-top:calc(40*var(--ft))}
+.ft-social>*{width:calc(50*var(--ft));height:calc(50*var(--ft));padding:calc(12*var(--ft));border-radius:50%;background:var(--brown);color:var(--bg);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.ft-social svg{display:block;width:100%;height:100%}
+.ft-col{padding-top:calc(7*var(--ft));font-size:calc(14.9*var(--ft));line-height:1.45;letter-spacing:-.005em;text-transform:uppercase}
+.ft-col h3{font-size:inherit;font-weight:600;margin-bottom:calc(19*var(--ft))}
+.ft-col ul{text-transform:none}
+.ft-col li+li{margin-top:calc(7*var(--ft))}
+.ft-col a{display:inline-grid;font-weight:500;white-space:nowrap;color:var(--faint)}
+/* the bold width is reserved, so nothing moves on hover */
+.ft-companies a>span,.ft-companies a::after{grid-area:1/1}
+.ft-companies a::after{content:attr(data-text);font-weight:800;visibility:hidden}
+.ft-companies a.is-lit{color:var(--lit,var(--c));font-weight:800}
+.ft-bar{width:calc(1177*var(--fu));margin:0 auto;padding:calc(18*var(--fu)) 0 calc(22*var(--fu));border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:max(12px,calc(13.5*var(--fu)))}
+.ft-bar button{flex:none;padding:.5em .9em;border:1px solid currentColor;border-radius:999px;background:none;color:inherit;line-height:1.25;cursor:pointer;transition:background .25s,color .25s}
+.ft-word{position:relative;padding:calc(10*var(--fu)) 0 calc(18*var(--fu))}
+.ft-word p{width:max-content;margin:0 auto;font:800 min(calc(106*var(--fu)),6.5vw)/.82 var(--f-alexandria),sans-serif;letter-spacing:.01em;white-space:nowrap;color:var(--word);user-select:none}
+.ft-word.is-ready p{color:transparent}
+.ft-word canvas{position:absolute;left:0;top:0;pointer-events:none}
+
+
+.ft-rights{display:inline-block}
+
+/* Home ends in burgundy, and so does its footer in the Figma: a shade darker here, so the page's edge still shows as it lifts */
+.page-home{--page-bg:#491017}
+.page-home .ft{--bg:#360a10;--brown:#fff;--faint:rgba(255,255,255,.6);--line:rgba(255,255,255,.14);--word:#f6e9ea;--word-2:#c4848c}
+.page-home .ft-social>*{color:#360a10}
+.page-home .ft-companies a{--lit:color-mix(in srgb,var(--c),#fff 62%)}
+
+/* Arabic: the arrow and the icon point the other way; names and the big word stay in English */
+[dir=rtl] .ft-group svg{scale:-1 1}
+:lang(ar) .ft .ft-tag{letter-spacing:0}
+
+/* reveal: the page lifts off a footer that stays put */
+@media (min-height:560px){
+  .fx-footerReveal .site>main{position:relative;z-index:1;background-color:var(--page-bg,#fff);border-radius:0 0 28px 28px;box-shadow:0 30px 50px -20px rgba(73,16,23,.24);overflow:clip}
+  .fx-footerReveal .ft{position:sticky;bottom:0;z-index:0;box-shadow:0 -30px 0 var(--bg)}
+  .fx-footerReveal .ft.is-tall{position:relative}
+}
+
+@media (hover:hover) and (pointer:fine){
+  .fx-nameColors .ft-companies a:hover{color:var(--lit,var(--c));font-weight:800}
+  .ft-group:hover svg{translate:2px -2px}
+  [dir=rtl] .ft-group:hover svg{translate:-2px -2px}
+  .ft-social>:hover{transform:scale(1.1)}
+  .ft-bar button:hover{background:var(--brown);color:var(--bg)}
+}
+
+@media (max-width:767px){
+  .ft-top{width:auto;margin:0 calc(19*var(--fm));padding:calc(20*var(--fm)) 0 calc(40*var(--fm));grid-template-columns:minmax(0,1fr) auto auto;column-gap:calc(12*var(--fm))}
+  .ft-id{display:block}
+  .ft-id svg{display:block;width:calc(40*var(--fm));height:calc(21*var(--fm));margin-bottom:calc(8*var(--fm))}
+  .ft-id h2{width:min-content;font-size:calc(15*var(--fm));white-space:normal}
+  .ft .ft-tag{font-size:max(10px,calc(9.5*var(--fm)));letter-spacing:0;margin-top:calc(6*var(--fm))}
+  .ft-group{font-size:max(9px,calc(8.3*var(--fm)));margin-top:calc(6*var(--fm));display:inline-block;white-space:nowrap}
+  .ft-group svg{display:inline-block;width:8px;height:8px;margin-inline-start:3px}
+  .ft-social{gap:calc(8*var(--fm));margin-top:calc(14*var(--fm))}
+  .ft-social>*{width:calc(26*var(--fm));height:calc(26*var(--fm));padding:calc(6*var(--fm))}
+  .ft-col{padding-top:0;font-size:max(9px,calc(8.3*var(--fm)))}
+  .ft-col ul{font-size:max(10px,calc(8.3*var(--fm)))}
+  .ft-col h3{margin-bottom:calc(10*var(--fm))}
+  .ft-col li+li{margin-top:calc(4*var(--fm))}
+  .ft-bar{width:auto;margin:0 calc(19*var(--fm));padding:calc(18*var(--fm)) 0 calc(22*var(--fm));font-size:11px}
+  .ft-word{padding:calc(10*var(--fm)) 0 calc(18*var(--fm))}
+  .ft-word p{font-size:min(calc(30.3*var(--fm)),6.5vw)}
+}

@@ -1,0 +1,13 @@
+// Every effect has a switch here. Turn one off and the page falls back to the plain Figma layout.
+export const motion = {
+  typewriter: true, // Figma: page titles type themselves once
+  appear: true, // Figma: the About block on Home rises in
+  cardHover: true, // Figma: cards and buttons scale under the mouse
+  navFold: true, // desktop: header folds into the hand button past the top (false: it hides and comes back)
+  navHide: true, // phones: header leaves on the way down, returns on the way up
+  footerReveal: true, // the page lifts off the footer
+  footerWord: true, // Finger Slices on the big footer word
+  nameColors: true, // company names in the footer take their own colour
+  handCursor: true, // the hand from the emblem as the mouse pointer
+  langSwitch: true, // العربية / EN button
+} as const;

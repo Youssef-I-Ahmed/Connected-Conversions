@@ -1,0 +1,21 @@
+# Connected Conversions
+
+Website of Connected Conversions, built from the Figma file in `design/connected-conversions.fig`. Next.js App Router + TypeScript.
+
+```
+npm install
+npm run dev     # http://localhost:3000, Arabic at /ar
+npm run build
+npm run art     # only after replacing the .fig: rebuilds lib/art.ts, app/cursor.css and the handshake drawing
+```
+
+| What | Where |
+| --- | --- |
+| Text, English and Arabic | `i18n/en.ts`, `i18n/ar.ts` |
+| Phone, email, address, companies and their links | `lib/site.ts` |
+| Social links | `SOCIAL` in `components/Footer.tsx` |
+| Effect switches | `lib/motion-config.ts` |
+| Page styles (desktop, then phones and tablets) | `app/pages.css` |
+| Header and footer, sized by the group's shared standard | `app/header.css`, `app/footer.css` |
+
+The contact form sends through Resend. The variables it needs are in `.env.example`.

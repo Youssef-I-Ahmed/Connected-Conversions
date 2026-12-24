@@ -1,0 +1,60 @@
+export const en = {
+  siteName: "Connected Conversions",
+  description: "Turning connections into conversions.",
+  nav: { home: "Home", about: "About", subsidiaries: "Subsidiaries", services: "Services", "why-us": "Why us", careers: "Careers", connect: "Connect" },
+  a11y: { home: "Connected Conversions home", openMenu: "Open menu", closeMenu: "Close menu", showPages: "Show pages", hidePages: "Hide pages", language: "العربية" },
+  hero: { title: ["CONNECTIONS", "THAT SELL."], sub: ["TURNING CONNECTIONS…", "INTO CONVERSIONS!"], cta: "Get Started" },
+  about: {
+    title: "About",
+    text: "As the customer acquisition and conversion subsidiary of Connected Group, Connected Conversions connects businesses with the right prospects and turns meaningful opportunities into measurable commercial outcomes. We believe that successful growth goes beyond generating leads or attracting attention. It depends on reaching the right audiences, establishing meaningful engagement, and having the right strategies and processes in place to turn interest into action. From lead generation and qualification to sales funnel development, outreach, and closing, we connect every stage of the acquisition journey to create a more effective path from prospect to customer. Through strategic acquisition approaches, structured sales processes, and performance-driven execution, we help businesses expand their customer base, improve conversion opportunities, and build sustainable revenue growth.",
+    vision: "Vision",
+    visionText: "To shape a business landscape where meaningful connections create greater opportunities for commercial success and sustainable growth.",
+    mission: "Mission",
+    missionText: "To bridge the gap between business potential and commercial success by connecting the right prospects, meaningful engagement, and effective sales strategies into a seamless customer acquisition journey.",
+  },
+  subsidiaries: { title: "Subsidiaries", visit: "Visit site" },
+  services: {
+    title: "Services",
+    areas: "Key areas:",
+    items: [
+      { title: "Sales Strategy & Acquisition Planning", text: "Developing structured acquisition strategies that align business objectives with target audiences, market opportunities, and effective sales approaches to create a clear path to customer growth.", areas: ["Customer and market opportunity assessment", "Ideal customer profiling", "Acquisition strategy development", "Sales process planning", "Customer acquisition journey mapping"] },
+      { title: "Lead Generation & Prospecting", text: "Identifying and attracting potential customers through targeted lead generation approaches that help businesses reach relevant audiences and create new sales opportunities.", areas: ["Prospect research and identification", "Target audience segmentation", "Lead generation strategies", "Prospect database development", "Outreach opportunity identification"] },
+      { title: "Lead Qualification & Opportunity Management", text: "Assessing and qualifying prospects based on their needs, interests, and potential to convert, helping businesses prioritise promising opportunities and focus their sales efforts effectively.", areas: ["Lead qualification frameworks", "Prospect needs assessment", "Opportunity evaluation", "Lead prioritisation", "Sales pipeline organisation"] },
+      { title: "Sales Funnel Development", text: "Designing structured sales funnels that guide prospects through each stage of the buying journey, from initial interest and engagement to decision-making and conversion.", areas: ["Sales funnel strategy and planning", "Customer journey development", "Funnel structure and optimisation", "Conversion journey mapping", "Sales process integration"] },
+      { title: "Sales Outreach & Conversion", text: "Developing and supporting targeted sales outreach and engagement processes that build relationships, address customer needs, overcome objections, and move prospects towards a purchasing decision.", areas: ["Sales outreach strategy", "Prospect engagement", "Sales communication development", "Objection handling approaches", "High-ticket sales and closing support"] },
+      { title: "Acquisition Performance & Optimisation", text: "Evaluating acquisition and conversion performance to identify opportunities for improvement, refine sales processes, and strengthen the effectiveness of customer acquisition efforts.", areas: ["Acquisition performance assessment", "Conversion rate analysis", "Sales funnel evaluation", "Performance monitoring", "Process improvement recommendations"] },
+    ],
+  },
+  why: {
+    title: "Why us?",
+    items: [
+      { title: "Strategy-Led Acquisition", text: "Every acquisition effort starts with a clear commercial objective, ensuring that strategies are aligned with business priorities." },
+      { title: "The Right Audience", text: "We focus on reaching relevant prospects with genuine potential, rather than simply pursuing larger lead volumes." },
+      { title: "Meaningful Engagement", text: "We believe successful conversion begins with understanding people, their needs, and what drives their decisions." },
+      { title: "Structured Sales Processes", text: "We bring clarity and consistency to the customer acquisition journey, helping businesses manage opportunities more effectively." },
+      { title: "Performance-Driven Thinking", text: "We focus on measurable outcomes, using performance insights to identify gaps and improve acquisition effectiveness." },
+      { title: "Growth-Oriented Execution", text: "We approach customer acquisition as an ongoing business capability, helping organisations develop processes that support continued growth." },
+    ],
+    line: "More than generating leads. Building better paths to growth.",
+  },
+  // The Figma still holds Connected Systems' careers text; this is the same text adapted, waiting for approval.
+  careers: {
+    title: "Careers",
+    lead: "Great conversions start with great people!",
+    text: "At Connected Conversions, we bring together strategists, sales professionals, marketers, and creative problem-solvers who believe selling should make a meaningful difference. We foster an environment where ideas are welcomed, expertise is valued, and collaboration turns complex challenges into practical solutions. Whether you're generating leads, developing sales funnels, or building lasting client relationships, your contribution helps shape what comes next.",
+    close: "Bring your ideas. Connect your expertise. Make connections that sell.",
+  },
+  connect: {
+    title: "Let’s connect!",
+    name: "Full Name", phone: "Phone Number", email: "Email", company: "Company / Organization",
+    interest: "What are you interested in?", message: "Tell us more about your inquiry…",
+    send: "Send Message", sending: "Sending…",
+    ok: "Thanks! Your message was sent. We'll get back to you soon.",
+    invalid: "Please add your name and a valid email.",
+    error: "Something went wrong. Please email us directly at",
+    address: "Al Khibeesi, Al Shallah street, Al Ain, Abu Dhabi UAE",
+  },
+  footer: { tagline: "CONNECTIONS THAT SELL.", group: "Part of Connected Group", companies: "Sister Companies", support: "Support", rights: "All rights reserved.", top: "Back to top" },
+  notFound: { title: "Page not found", back: "Back to home" },
+};
+export type Copy = typeof en;

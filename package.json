@@ -1,0 +1,25 @@
+{
+  "name": "connected-conversions",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "art": "node tools/extract-figma.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.0.0",
+    "fzstd": "^0.1.1",
+    "kiwi-schema": "^0.5.0",
+    "pako": "^3.0.3",
+    "typescript": "^7.0.2"
+  }
+}

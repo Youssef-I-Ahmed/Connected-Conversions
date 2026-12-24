@@ -1,0 +1,40 @@
+:root {
+  --ink: #491017;        /* burgundy, the brand colour */
+  --bar: #603e44;        /* second tone of the emblem */
+  --soft: #9b7c7f;       /* paragraphs */
+  --paper: #fff;
+  --u: calc(100vw / 1440); /* desktop: units of the 1440 Figma frame */
+}
+@media (max-width: 1023px) { :root { --u: min(calc(100vw / 390), 1.35px); } } /* phones and upright tablets: units of a 390 screen */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; background: var(--paper); color: var(--ink); font-family: var(--f-inter), sans-serif; -webkit-font-smoothing: antialiased; }
+:lang(ar) { font-family: var(--f-alexandria), sans-serif; letter-spacing: 0 !important; }
+:lang(en) { font-family: var(--f-inter), var(--f-alexandria), sans-serif; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.logo-art path { fill: currentColor; }
+.logo-art .a1 { opacity: .45; }
+
+/* typed titles (switch: typewriter) */
+.line { display: block; }
+.typing .ch { visibility: hidden; white-space: pre-wrap; position: relative; }
+.typing .ch.on { visibility: visible; }
+.typing:not(.typed) .ch.on:not(:has(+ .ch.on))::after { content: ""; position: absolute; inset-inline-start: 100%; top: .1em; width: .055em; height: 1em; margin-inline-start: .06em; background: currentColor; }
+.typing:not(.typed) .line:has(+ .line .on) .ch.on::after { display: none; }
+
+/* blocks that rise in (switch: appear) */
+.fx-appear.moves [data-appear]:not(.is-in) { opacity: 0; translate: 0 calc(150 * var(--u)); }
+.fx-appear.moves [data-appear] { transition: opacity .6s cubic-bezier(.22,.61,.35,1), translate .6s cubic-bezier(.22,.61,.35,1); }
+
+/* 404 */
+.nf { min-height: 100svh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
+.nf .logo-art { width: 120px; }
+.nf h1 { font-size: 72px; line-height: 1; }
+.nf-links { display: flex; gap: 12px; }
