@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LOGO, TAB } from "@/lib/art";
 import { motion } from "@/lib/motion-config";
-import { foldNav } from "@/lib/nav-fold";
+import { BARS, foldNav } from "@/lib/nav-fold";
 import { copy, href, PAGES, type Lang, type Page } from "@/lib/site";
 import { Art } from "./Art";
 
@@ -21,7 +21,7 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
   useEffect(() => {
     const el = head.current!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fold = motion.navFold ? foldNav({ host: el, nav: el.querySelector("nav")!, lang: el.querySelector<HTMLElement>(".lang-desk"), mark: HAND }) : null;
+    const fold = motion.navFold ? foldNav({ host: el, nav: el.querySelector("nav")!, lang: el.querySelector<HTMLElement>(".lang-desk"), mark: motion.foldMark === "bars" ? BARS : HAND }) : null;
     let last = scrollY, raf = 0;
     const update = () => {
       raf = 0;

@@ -2,6 +2,8 @@
 // the corner, with this site's own mark in it. Pointing at it, a tap or Enter pours the pages out beside it, the nearest word
 // first, and the language button under it. The same idea on every site: docs/SITE-STANDARDS.md in connectedgroup-web.
 // Styles: app/header.css.
+/** A menu icon of four stripes, the hand of the emblem: the palm on top and three fingers (switch: foldMark, from Yousef's sketches). */
+export const BARS = '<svg class="bars" viewBox="0 0 32 32" aria-hidden="true"><g class="b" style="--p:0"><path d="M4.5 25V9.5H20.5C23.5 9.5 25 7.5 25 4.5" stroke-width="3.6" fill="none" stroke="currentColor" stroke-linejoin="miter"/></g><g class="b" style="--p:1"><path d="M10 13.5H28V17H10Z"/></g><g class="b" style="--p:2"><path d="M10 19.3H24.5V22.8H10Z"/></g><g class="b" style="--p:3"><path d="M10 25.1H20V28.6H10Z"/></g></svg>';
 type Parts = {host: HTMLElement; nav: HTMLElement; lang?: HTMLElement | null; mark: string};
 export function foldNav({host, nav, lang, mark}: Parts) {
   const ar = document.documentElement.lang === 'ar';
