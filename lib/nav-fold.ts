@@ -2,6 +2,9 @@
 // the corner, with this site's own mark in it. Pointing at it, a tap or Enter pours the pages out beside it, the nearest word
 // first, and the language button under it. The same idea on every site: docs/SITE-STANDARDS.md in connectedgroup-web.
 // Styles: app/header.css.
+/** the thinking of Connected Flow's waves: a menu first, three lines, and the lines are made of the logo and do what it does.
+ *  The hand: the palm holds still, the fingers tap one after the other. */
+export const LINES = '<svg class="lines" viewBox="0 0 28 28" aria-hidden="true"><path d="M2.6 25V6.6H19.5Q24 6.6 24.3 2.5" class="l"/><path d="M8.4 12.6H26.4" pathLength="100" class="m l" style="--p:0"/><path d="M8.4 18.6H23.4" pathLength="100" class="m l" style="--p:1"/><path d="M8.4 24.6H19.4" pathLength="100" class="m l" style="--p:2"/></svg>';
 /** A menu icon of four stripes, the hand of the emblem: the palm on top and three fingers (switch: foldMark, from Yousef's sketches). */
 export const BARS = '<svg class="bars" viewBox="0 0 32 32" aria-hidden="true"><g class="b" style="--p:0"><path d="M4.5 25V9.5H20.5C23.5 9.5 25 7.5 25 4.5" stroke-width="3.6" fill="none" stroke="currentColor" stroke-linejoin="miter"/></g><g class="b" style="--p:1"><path d="M10 13.5H28V17H10Z"/></g><g class="b" style="--p:2"><path d="M10 19.3H24.5V22.8H10Z"/></g><g class="b" style="--p:3"><path d="M10 25.1H20V28.6H10Z"/></g></svg>';
 type Parts = {host: HTMLElement; nav: HTMLElement; lang?: HTMLElement | null; mark: string};
@@ -57,12 +60,22 @@ export function foldNav({host, nav, lang, mark}: Parts) {
     open = false,
     leaving = 0,
     finger = false;
+  // lines: the icon moves while the header folds and for as long as it is open, then each part finishes its round and rests
+  let moving = false;
+  const move = (on: boolean) => {
+    moving = on;
+    if (on) btn.querySelectorAll<SVGElement>('.lines .m').forEach((p) => (p.style.animationPlayState = 'running'));
+  };
+  btn.addEventListener('animationiteration', (e) => {
+    if (!moving) (e.target as SVGElement).style.animationPlayState = 'paused';
+  });
   const show = (on: boolean) => {
     clearTimeout(leaving);
     on = on && folded;
     if (on === open) return;
     open = on;
     host.toggleAttribute('data-fold-open', on);
+    move(on);
     label(on);
   };
   const inside = (t: EventTarget | null) => pieces.some((p) => p.contains(t as Node));
@@ -106,6 +119,8 @@ export function foldNav({host, nav, lang, mark}: Parts) {
       folded = on;
       if (!on) show(false);
       host.toggleAttribute('data-folded', on);
+      move(on);
+      if (on) setTimeout(() => open || move(false), 900);
     },
     stop() {
       stopped = true;
