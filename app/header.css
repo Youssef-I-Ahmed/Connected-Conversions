@@ -101,3 +101,16 @@
 @keyframes finger-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes finger-in-2 { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .header, .header * { transition: none !important; animation: none !important; } }
+
+/* phones: the menu button is the same moving icon (switch: menuIcon); open, it is the X */
+@media (max-width: 767px) {
+  .header .burger.has-icon { background: #360a10 !important; border: 0; box-shadow: 0 0 0 1px rgb(246 233 234 / .32); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .header .burger.has-icon > span { background: #f6e9ea; opacity: 0; }
+  .header[data-menu] .burger.has-icon > span:nth-child(1), .header[data-menu] .burger.has-icon > span:nth-child(3) { opacity: 1; }
+  .header .burger.has-icon > i { position: absolute; inset: 0; display: grid; place-items: center; --ground: #360a10; color: #f6e9ea; transition: opacity .25s, scale .35s cubic-bezier(.2,.8,.2,1); }
+  .header[data-menu] .burger.has-icon > i { opacity: 0; scale: .5; }
+  .header .burger .lines { display: block; width: 60%; height: auto; fill: currentColor; overflow: hidden; }
+  .header .burger .slit { fill: none; stroke: var(--ground); stroke-width: 6.2; stroke-linecap: round; }
+  .header .burger .lines .m { animation: finger-tap 1.2s cubic-bezier(.45,0,.3,1) calc(var(--p) * .13s) infinite paused; }
+  @media (prefers-reduced-motion: reduce) { .header .burger .lines .m { animation: none; } .header .burger.has-icon > i, .header .burger.has-icon > span { transition: none; } }
+}
