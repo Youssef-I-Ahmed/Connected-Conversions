@@ -69,6 +69,16 @@
   .fold-btn .finger { stroke-width: 20; stroke-dasharray: 1; }
   .header[data-folded] .finger { animation: finger-in .6s var(--out) calc(.25s + var(--p) * 90ms) both; }
   .header[data-fold-open] .finger { animation: finger-in-2 .6s var(--out) calc(var(--p) * 80ms) both; }
+  /* the hand as a menu icon (switch: foldMark 'lines'); nav-fold.ts runs and rests it */
+  .fold-btn .lines { width: 60%; overflow: hidden; color: var(--light); fill: currentColor; }
+  .fold-btn > .lines > path { fill: currentColor; }
+  .fold-btn > .lines > .slit { fill: none; stroke: var(--ground); stroke-width: 6.2; stroke-linecap: round; }
+  .fold-btn .lines .m { animation: finger-tap 1.2s cubic-bezier(.45,0,.3,1) calc(var(--p) * .13s) infinite paused; }
+  /* four stripes (switch: foldMark 'bars'): each one is pulled out from the left, one after the other */
+  .fold-btn .bars { width: 56%; fill: currentColor; color: var(--light); }
+  .fold-btn .b { transform-box: fill-box; transform-origin: 0 50%; }
+  .header[data-folded] .fold-btn .b { animation: bar-in .55s var(--out) calc(.3s + var(--p) * .1s) both; }
+  .header[data-fold-open] .fold-btn .b { animation: bar-in-2 .55s var(--out) calc(var(--p) * .1s) both; }
   .header[data-folds] .home-link { transition: translate .55s cubic-bezier(.2,.8,.2,1); }
   .header[data-folded] .home-link { translate: 0 calc(-130 * var(--hu)); }
 
@@ -85,6 +95,9 @@
   .site .header[data-folded] .lang-desk { translate: var(--lang-x) var(--lang-y); background: var(--ground); color: var(--light); box-shadow: 0 0 0 1px var(--ring); }
   .header[data-folded]:not([data-fold-open]) .lang-desk { translate: var(--lang-x) calc(var(--lang-y) - 40px); scale: .4; opacity: 0; visibility: hidden; transition: translate .5s var(--out), scale .45s var(--out), opacity .25s, visibility 0s .5s; }
 }
+@keyframes finger-tap { 0%, 70%, to { transform: none; } 28% { transform: translateX(-26px); } }
+@keyframes bar-in { from { opacity: 0; transform: scaleX(0); } }
+@keyframes bar-in-2 { from { opacity: 0; transform: scaleX(0); } }
 @keyframes finger-in { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes finger-in-2 { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .header, .header * { transition: none !important; animation: none !important; } }
