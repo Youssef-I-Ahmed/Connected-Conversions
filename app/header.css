@@ -14,7 +14,7 @@
 
 @media (min-width: 768px) {
   .header .home-link { inset-inline-start: calc(30 * var(--hu)); top: calc(40 * var(--hu)); width: calc(77 * var(--hu)); }
-  .header nav { position: absolute; top: calc(36 * var(--hu)); left: 0; right: 0; margin: 0 auto; width: max-content; height: calc(47 * var(--hu)); display: flex; align-items: center; gap: calc(40 * var(--hu)); padding: 0 calc(40 * var(--hu)); border-radius: calc(40 * var(--hu)); background: rgb(0 0 0 / .05); -webkit-backdrop-filter: blur(35px); backdrop-filter: blur(35px); color: #000; font-size: calc(12 * var(--hu)); line-height: calc(15 * var(--hu)); font-weight: 500; text-transform: uppercase; white-space: nowrap; }
+  .header nav { position: absolute; top: calc(36 * var(--hu)); left: 0; right: 0; margin: 0 auto; width: max-content; height: calc(47 * var(--hu)); display: flex; align-items: center; gap: calc(40 * var(--hu)); padding: 0 calc(40 * var(--hu)); border-radius: calc(40 * var(--hu)); background: rgb(0 0 0 / .05); -webkit-backdrop-filter: blur(35px); backdrop-filter: blur(35px); color: #000; font-size: calc(12 * var(--hu)); line-height: calc(15 * var(--hu)); font-weight: 400; text-transform: uppercase; white-space: nowrap; }
   .header nav a:not(.lang) { position: relative; isolation: isolate; transition: scale .3s cubic-bezier(.34,1.56,.64,1); }
   .header nav a:not(.lang):hover { scale: 1.1; }
   .header nav a[aria-current]::before { content: ""; position: absolute; z-index: -1; inset: calc(-9 * var(--hu)) calc(-14 * var(--hu)); border-radius: 999px; background: rgb(73 16 23 / .16); }
@@ -28,7 +28,7 @@
 /* touch screens: the pill is easier to hit */
 @media (min-width: 768px) and (any-pointer: coarse) {
   .header { --hu: min(100vw / 1280, max(.9px, min(1.2px, 100lvh / 812))); }
-  .header nav { height: max(44px, calc(47 * var(--hu))); }
+  .header nav { height: max(44px, calc(47 * var(--hu))); top: calc(59.5 * var(--hu) - max(44px, 47 * var(--hu)) / 2); } /* its middle stays level with the logo and the language button */
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .page-connect .header:not([data-folded]) .lang-desk { background: rgb(255 255 255 / .9); } /* here the burgundy side is on top, under the button */
@@ -51,7 +51,7 @@
   .header nav a:not(.lang) { flex: none; padding: calc(14 * var(--hm)) 0; border-bottom: 1px solid rgb(73 16 23 / .35); font-size: calc(22 * var(--hm)); font-weight: 800; line-height: 1.21; letter-spacing: -.01em; text-transform: uppercase; color: #1f0b0e; opacity: 0; translate: 0 calc(12 * var(--hm)); transition: opacity .4s, translate .4s; transition-delay: calc(var(--i, 0) * 45ms); }
   .header nav.open a:not(.lang) { opacity: 1; translate: 0 0; }
   .header nav a[aria-current] { color: #a0525c; }
-  .lang-menu { align-self: center; margin-top: auto; padding: calc(10 * var(--hm)) calc(20 * var(--hm)); font-size: calc(15 * var(--hm)); background: var(--ink); color: #fff; }
+  .lang-menu { align-self: flex-start; margin-top: auto; padding: calc(10 * var(--hm)) calc(20 * var(--hm)); font-size: calc(15 * var(--hm)); background: var(--ink); color: #fff; }
   .lang-desk { display: none; }
   html:has(.header[data-menu]) { overflow: hidden; }
 }
