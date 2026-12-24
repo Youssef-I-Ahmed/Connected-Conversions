@@ -35,7 +35,8 @@ main { display: block; }
 .hero .btn { margin-top: calc(32 * var(--u)); }
 :lang(ar) .hero h1 { line-height: 1.35; }
 /* the building fills the right of the picture, so on desktop the Arabic text keeps the open sky on the left, aligned right */
-@media (min-width: 1024px) { [dir=rtl] .hero-text { inset-inline: auto; left: calc(92 * var(--u)); } }
+/* AR: clear of the building, whose edge the text touched at 92 */
+@media (min-width: 1024px) { [dir=rtl] .hero-text { inset-inline: auto; left: calc(52 * var(--u)); } }
 .home-about { width: 100%; padding: calc(146 * var(--u)) calc(50% - 564 * var(--u)) calc(204 * var(--u)); }
 .hero, .home-top { background: #fff; }
 .home-about .body { margin-top: calc(33 * var(--u)); }
