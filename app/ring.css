@@ -1,0 +1,105 @@
+/* Subsidiaries (switch: subsidiariesRing). First the plain page, the eight logos on white cards, then what lib/subsidiaries turns it into:
+   eight arms with only the marks on them, and after one scroll a ring of them, with one company's name at a time. */
+.ring { background: #f8dfd4; color: var(--ink); }
+.ring-stage { width: min(1121px, 100% - 48px); margin: 0 auto; padding: 200px 0 130px; }
+.ring :is(canvas, .ring-label, .ring-dots, .ring-stop) { display: none; }
+.ring-title { font-size: clamp(30px, min(3.6vw, 6.4svh), 62px); font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+.ring-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; margin-top: 44px; }
+.ring-company { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 210px; padding: 26px; border-radius: 20px; background: #fff; text-align: center; box-shadow: 0 5px 16px rgb(73 16 23 / .2); }
+.ring-company img { width: 100%; height: 100px; object-fit: contain; }
+.ring-company h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the logo says it */
+.ring-company p { margin-top: 14px; font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--c); }
+.ring-company a { margin-top: 14px; padding: 11px 20px; border-radius: 99px; background: var(--c); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.ring-here { margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--c); }
+:lang(ar) .ring-title { letter-spacing: 0; line-height: 1.4; }
+
+/* ---------- The arms: the stage sticks, two scenes ---------- */
+.moves .ring:not(.is-plain) {
+  --side: clamp(24px, 10vw - 52px, 160px);
+  height: calc(100lvh + 110svh);
+  .ring-stage { position: sticky; top: 0; width: auto; height: 100lvh; margin: 0; padding: 0; overflow: hidden; background: radial-gradient(60% 60% at 55% 50%, #fff4ee, #f0c4b5); }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100lvh; opacity: 0; transition: opacity .8s; touch-action: pan-y; }
+  &.is-ready canvas { opacity: 1; }
+  .ring-title { position: absolute; z-index: 2; top: calc(92px + 2svh); left: 0; right: 0; text-align: center; pointer-events: none; transition: opacity .35s, translate .8s cubic-bezier(.22,1,.36,1); }
+  &.is-open .ring-title { opacity: 0; translate: 0 -24px; }
+
+  /* the words keep to the left in both languages, the ring to the right */
+  .ring-words { position: absolute; z-index: 2; left: 0; top: 0; width: calc(var(--side) + min(36vw, 600px)); height: 100svh; padding: 7svh 0 0 var(--side); display: flex; flex-direction: column; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .35s; }
+  .ring-words::before { content: ""; position: absolute; z-index: -1; inset: 0 -6vw 0 0; background: linear-gradient(90deg, rgb(247 219 206 / .97) 62%, transparent); }
+  &.is-open .ring-words, .ring-words:focus-within { opacity: 1; }
+  &.is-leaving .ring-words { opacity: 0; }
+  .ring-label { display: block; font-size: clamp(17px, min(1.5vw, 2.7svh), 25px); font-weight: 700; letter-spacing: -.01em; }
+  .ring-list { display: grid; grid-template-columns: 1fr; gap: 0; margin: 10px 0 0; }
+  .ring-company { grid-area: 1 / 1; display: block; min-height: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; text-align: start; opacity: 0; visibility: hidden; translate: 0 10px; transition: opacity .15s, visibility 0s .15s, translate 0s .15s; }
+  &.is-open .ring-company.on, .ring-words:focus-within .ring-company.on { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .4s .12s, visibility 0s .12s, translate .5s cubic-bezier(.22,1,.36,1) .12s; }
+  .ring-company img { display: none; }
+  .ring-company h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--c); font-family: var(--f-alexandria), sans-serif; font-size: clamp(28px, min(3.7vw, 6.6svh), 66px); font-weight: 400; letter-spacing: -.02em; line-height: 1.08; }
+  .ring-company h2 b { display: block; font-weight: 800; }
+  .ring-company p { margin-top: .7em; font-size: clamp(13px, 1.15vw, 19px); }
+  .ring-company :is(a, .ring-here) { display: inline-block; margin-top: 18px; }
+  .ring-company a { padding: 12px 21px; font-size: 14px; line-height: 18px; }
+  &.is-open .ring-company.on a { pointer-events: auto; }
+  .ring-here { font-size: 14px; }
+  .ring-dots { display: flex; gap: 2px; margin: 14px 0 0 -11px; }
+  .ring-dots button { width: 36px; height: 40px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  &.is-open .ring-dots button { pointer-events: auto; }
+  .ring-dots button::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); transition: scale .4s cubic-bezier(.22,1,.36,1); }
+  .ring-dots [aria-pressed=true]::before { scale: 1.7; }
+  &:dir(rtl) .ring-words { direction: ltr; }
+  &:dir(rtl) .ring-company p { direction: rtl; text-align: left; }
+}
+:lang(ar) .ring-label { letter-spacing: 0 !important; }
+
+/* upright phones and tablets: the arms from top to bottom, then the ring above and the words under it */
+@media (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .ring-stage { padding: 130px 0 70px; }
+  .ring-list { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+  .ring-company { min-height: 170px; padding: 16px 12px; }
+  .ring-company img { height: 74px; }
+  .moves .ring:not(.is-plain) {
+    .ring-title { top: calc(76px + 2svh); }
+    .ring-words { width: 100%; padding: 0 24px 22px; justify-content: flex-end; }
+    .ring-words::before { inset: auto 0 calc(100svh - 100lvh); height: calc(400px + 100lvh - 100svh); background: linear-gradient(transparent, rgb(255 226 212 / .94) 42%); }
+    .ring-label { font-size: 17px; }
+    .ring-list { grid-template-columns: 1fr; }
+    .ring-company h2 { font-size: clamp(27px, min(8.4vw, 5svh), 42px); }
+    .ring-company { min-height: 152px; }
+    .ring-company p { font-size: 14px; }
+    .ring-company :is(a, .ring-here) { margin-top: 12px; }
+    .ring-company a { padding: 10px 19px; font-size: 13px; }
+    .ring-dots { margin: 4px -10px 0; justify-content: space-between; }
+    .ring-dots button { width: 40px; height: 44px; }
+    &:dir(rtl) .ring-words { direction: rtl; }
+    &:dir(rtl) .ring-company :is(h2, p) { text-align: right; }
+  }
+}
+@media (min-width: 600px) and (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .moves .ring:not(.is-plain) {
+    .ring-title { top: 118px; font-size: 44px; }
+    .ring-words { padding: 0 60px 54px; }
+    .ring-words::before { height: calc(560px + 100lvh - 100svh); }
+    .ring-label { font-size: 22px; }
+    .ring-company h2 { font-size: 64px; }
+    .ring-company { min-height: 232px; }
+    .ring-company p { font-size: 20px; }
+    .ring-company a { padding: 13px 24px; font-size: 16px; }
+    .ring-dots { justify-content: flex-start; gap: 14px; }
+  }
+}
+/* a phone on its side */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .moves .ring:not(.is-plain) {
+    .ring-title { top: 74px; font-size: 22px; }
+    .ring-words { padding-top: 56px; }
+    .ring-label { font-size: 14px; }
+    .ring-list { margin-top: 4px; }
+    .ring-company h2 { font-size: 24px; }
+    .ring-company :is(a, .ring-here) { margin-top: 8px; }
+    .ring-company a { padding: 8px 16px; font-size: 12px; }
+    .ring-dots { margin-top: 2px; }
+    .ring-dots button { width: 30px; }
+  }
+}
+@media (min-width: 768px) {
+  .page-subsidiaries .header :is(nav, .lang-desk) { background: rgb(255 246 242 / .72); } /* the arms pass under it */
+}

@@ -18,7 +18,21 @@ export const en = {
     mission: "Mission",
     missionText: "To bridge the gap between business potential and commercial success by connecting the right prospects, meaningful engagement, and effective sales strategies into a seamless customer acquisition journey.",
   },
-  subsidiaries: { title: "Subsidiaries", visit: "Visit site" },
+  subsidiaries: {
+    title: "Subsidiaries",
+    visit: "Visit site",
+    here: "You are here",
+    does: {
+      flow: "Business automation & integration",
+      capital: "Funding access & financial solutions",
+      ventures: "Business building & development",
+      conversions: "Customer acquisition & conversion",
+      knowledge: "Personal learning & professional growth",
+      systems: "Technology & digital innovation",
+      identity: "Brand strategy & communication",
+      potential: "Organisational learning & capability advancement",
+    },
+  },
   services: {
     title: "Services",
     areas: "Key areas:",
