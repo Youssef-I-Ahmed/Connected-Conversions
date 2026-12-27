@@ -22,7 +22,7 @@ export function WhyRide({ t }: { t: Copy["why"] }) {
     <section className="why-ride" ref={root}>
       <div className="why-stage">
         <canvas aria-hidden="true" />
-        <h1 className="title" data-type><span className="line">{t.title}</span></h1>
+        <h1 className="title">{t.title}</h1>
         <div className="why-stops">
           {t.items.map((w, i) => (
             <article className={i ? "why-stop" : "why-stop on"} key={w.title}><h2 className="why-name">{w.title}</h2><p>{w.text}</p></article>

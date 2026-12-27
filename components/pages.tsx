@@ -13,7 +13,7 @@ import { motion } from "@/lib/motion-config";
 
 type Props = { t: Copy; lang: Lang };
 
-const Title = ({ children, as: H = "h1" }: { children: string; as?: "h1" | "h2" }) => <H className="title" data-type><span className="line">{children}</span></H>;
+const Title = ({ children, as: H = "h1" }: { children: string; as?: "h1" | "h2" }) => <H className="title">{children}</H>;
 
 /** White card with the emblem's hand holding its top edge. */
 const HandCard = ({ children, appear }: { children: ReactNode; appear?: boolean }) => (

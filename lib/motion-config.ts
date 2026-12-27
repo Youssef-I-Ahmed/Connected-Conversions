@@ -4,7 +4,6 @@ export const motion = {
   servicesJourney: true, // Home and Services: the six services as stops on the logo's road (lib/journey). false: the six cards
   aboutCity: true, // About: a city whose streets turn out to be the logo (lib/about). false: the text and the two cards
   whyRide: true, // Why us: a ride along the logo laid down as a road, one reason at each arch (lib/why). false: the white cards
-  typewriter: true, // Figma: page titles type themselves once
   appear: true, // the service cards on Home rise in and a hand takes each one
   cardHover: true, // Figma: cards and buttons scale under the mouse
   navFold: true, // desktop: header folds into one round button past the top (false: it hides and comes back)

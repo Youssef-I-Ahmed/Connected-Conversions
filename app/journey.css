@@ -8,7 +8,7 @@
 .journey :is(p, li, .service-areas) { font-size: clamp(14px, min(1.2vw, 2.1svh), 20px); line-height: 1.55; }
 .journey :is(p, li) { color: #ecdfe1; }
 .journey .service-areas { margin: 1.5em 0 .5em; font-weight: 700; }
-.journey li { padding: .42em 0; border-top: 1px solid rgb(255 255 255 / .17); line-height: 1.4; }
+.journey li { padding: .32em 0; line-height: 1.4; }
 :lang(ar) .journey .service-name { line-height: 1.4; }
 :lang(ar) .journey :is(p, li) { line-height: 1.7; }
 
@@ -33,7 +33,7 @@
   .journey .service-name { margin-bottom: .4em; font-size: 22px; }
   .journey :is(p, li, .service-areas) { font-size: 14.5px; line-height: 1.45; }
   .journey .service-areas { margin: .9em 0 .35em; }
-  .journey li { padding: .32em 0; line-height: 1.35; }
+  .journey li { padding: .24em 0; line-height: 1.35; }
   :lang(ar) .journey :is(p, li) { line-height: 1.55; }
   .moves .journey:not(.is-plain) {
     .journey-stage { background: radial-gradient(90% 38% at 50% 26%, rgb(146 34 54 / .75), transparent), linear-gradient(#32080f, #491017 60%, #2a060c); }

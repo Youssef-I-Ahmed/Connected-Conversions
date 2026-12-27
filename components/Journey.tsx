@@ -23,7 +23,7 @@ export function Journey({ t, page: whole = false }: { t: Copy["services"]; page?
     <section className={whole ? "journey is-page" : "journey"} ref={root} data-dark>
       <div className="journey-stage">
         <canvas aria-hidden="true" />
-        <Title className="title" data-type><span className="line">{t.title}</span></Title>
+        <Title className="title">{t.title}</Title>
         <div className="journey-stops">
           {t.items.map((s, i) => (
             <article className={i ? "journey-stop" : "journey-stop on"} key={s.title}>
