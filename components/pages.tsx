@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BAND, MAIL, PHONE, PIN, TAB } from "@/lib/art";
-import { COMPANIES, CONTACT, href, type Lang } from "@/lib/site";
+import { BAND, TAB } from "@/lib/art";
+import { COMPANIES, href, type Lang } from "@/lib/site";
 import type { Copy } from "@/i18n/en";
 import { AboutCity } from "./AboutCity";
 import { Art } from "./Art";
 import { CareersPlace } from "./CareersPlace";
-import { ContactForm } from "./ContactForm";
+import { ConnectShake } from "./ConnectShake";
 import { Hero } from "./Hero";
 import { Journey } from "./Journey";
 import { WhyRide } from "./WhyRide";
@@ -119,19 +119,4 @@ export function Careers({ t }: Props) {
   );
 }
 
-export function Connect({ t, lang }: Props) {
-  return (
-    <section className="connect">
-      <div className="connect-art" data-dark><img src="/assets/handshake.svg" alt="" loading="lazy" /></div>
-      <div className="connect-main">
-        <Title>{t.connect.title}</Title>
-        <ContactForm t={t.connect} lang={lang} />
-        <ul className="connect-info">
-          <li><Art art={PHONE} /><a href={`tel:${CONTACT.phone.replace(/ /g, "")}`} dir="ltr">{CONTACT.phone}</a></li>
-          <li><Art art={MAIL} /><a href={`mailto:${CONTACT.email}`} dir="ltr">{CONTACT.email}</a></li>
-          <li><Art art={PIN} /><span>{t.connect.address}</span></li>
-        </ul>
-      </div>
-    </section>
-  );
-}
+export const Connect = ({ t, lang }: Props) => <ConnectShake t={t.connect} lang={lang} />;

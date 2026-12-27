@@ -5,12 +5,13 @@ export const motion = {
   aboutCity: true, // About: a city whose streets turn out to be the logo (lib/about). false: the text and the two cards
   whyRide: true, // Why us: a ride along the logo laid down as a road, one reason at each arch (lib/why). false: the white cards
   careersPlace: true, // Careers: a crowd that becomes the logo, with one place left for you (lib/careers). false: the text
+  connectShake: true, // Connect: the logo becomes a handshake as the form is filled in (lib/connect). false: the handshake as a still picture
   appear: true, // the service cards on Home rise in and a hand takes each one
   cardHover: true, // Figma: cards and buttons scale under the mouse
   navFold: true, // desktop: header folds into one round button past the top (false: it hides and comes back)
   foldMark: 'lines' as 'lines' | 'bars' | 'hand', // what that button shows: 'lines' = a menu icon of the hand, its fingers tapping for as long as it is open (as the waves run on Connected Flow), 'bars' = a menu icon of four stripes drawn from the hand, 'hand' = the hand of the emblem itself
   menuIcon: true, // the phone's menu button shows the same moving icon as the desktop's (it plays every 8s) and turns into the X when open. false = three plain lines
-  navStays: ['about', 'why-us', 'careers'] as string[], // desktop: on these pages the header stays whole all the way down
+  navStays: ['about', 'why-us', 'careers', 'connect'] as string[], // desktop: on these pages the header stays whole all the way down
   navHide: true, // phones: header leaves on the way down, returns on the way up
   footerReveal: true, // the page lifts off the footer
   footerWord: true, // Finger Slices on the big footer word
