@@ -40,6 +40,8 @@
   .header { height: calc(88 * var(--hm)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
   .header[data-away] { transform: translateY(-105%); }
   .header .home-link { z-index: 2; inset-inline-start: calc(20 * var(--hm)); top: calc(28 * var(--hm)); width: calc(64 * var(--hm)); }
+  .header .home-link { transition: opacity .3s, visibility .3s; }
+  .header[data-moved]:not([data-menu]) .home-link { opacity: 0; visibility: hidden; }
   .header[data-menu] .logo { color: var(--ink); }
   .burger { position: absolute; z-index: 2; inset-inline-end: calc(20 * var(--hm)); top: calc(22 * var(--hm)); display: grid; place-content: center; gap: calc(5 * var(--hm)); width: calc(44 * var(--hm)); height: calc(44 * var(--hm)); padding: 0; border: 1px solid rgb(73 16 23 / .12); border-radius: 50%; background: rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .burger span { display: block; width: calc(20 * var(--hm)); height: 2px; border-radius: 2px; background: var(--ink); transition: transform .3s, opacity .3s; }

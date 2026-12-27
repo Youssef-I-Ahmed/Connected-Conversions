@@ -15,7 +15,7 @@ npm run art     # only after replacing the .fig: rebuilds lib/art.ts, app/cursor
 | Phone, email, address, companies and their links | `lib/site.ts` |
 | Social links | `SOCIAL` in `components/Footer.tsx` |
 | Effect switches | `lib/motion-config.ts` |
-| Home hero (3D emblem, scroll) | `components/Hero.tsx`, `lib/hero/`, `app/hero.css` |
+| Home hero (3D emblem, scroll) | `components/Hero.tsx`, `lib/hero/`, `app/hero.css`, `public/assets/hero-building-tall.webp` for upright screens |
 | Services, on Home and their own page (3D road, scroll) | `components/Journey.tsx`, `lib/journey/`, `app/journey.css` |
 | About (3D city whose streets are the logo, scroll) | `components/AboutCity.tsx`, `lib/about/`, `app/city.css` |
 | Why us (3D ride along the logo, scroll) | `components/WhyRide.tsx`, `lib/why/`, `app/why.css`, `public/assets/why-road.json` |

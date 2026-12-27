@@ -23,6 +23,8 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
   const at = { top: 0, shut: 0, stop: 0 };
   const lean = { x: 0, y: 0, tx: 0, ty: 0 },
     ratio = 2408 / 1344,
+    upright = matchMedia('(max-width: 1100px) and (max-aspect-ratio: 1/1)'), // as in hero.css
+    TALL = { w: 1290, h: 3000, photo: { x: -661, y: 1508.4, w: 1984.9 } }, // hero-building-tall.webp, and where the wide photo lies in it
     born = performance.now();
   let W = 0,
     H = 0,
@@ -37,17 +39,27 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
     H = hero.offsetHeight;
     const w = img.offsetWidth,
       h = img.offsetHeight,
-      s = Math.max(w / ratio, h),
-      small = W < 768;
+      tall = upright.matches,
+      shape = tall ? TALL.w / TALL.h : ratio,
+      s = Math.max(w / shape, h),
+      small = W < 768 || tall;
     const [px, py] = getComputedStyle(img)
       .objectPosition.split(' ')
       .map((v) => parseFloat(v) / 100 || 0);
+    const photo = { x: img.offsetLeft + (w - s * shape) * px, y: img.offsetTop + (h - s) * py, w: s * shape, h: s };
+    if (tall) {
+      const r = s / TALL.h;
+      photo.x += TALL.photo.x * r;
+      photo.y += TALL.photo.y * r;
+      photo.w = TALL.photo.w * r;
+      photo.h = photo.w / ratio;
+    }
     const wide = Math.min(0.45, (0.5 * W) / H / 2.06);
     grip = small ? [W * 0.22, H * 0.72] : [W * 0.47, H * 0.66];
     hand.size(
       W,
       H,
-      { x: img.offsetLeft + (w - s * ratio) * px, y: img.offsetTop + (h - s) * py, w: s * ratio, h: s },
+      photo,
       small ? { x: 0.5, y: 0.66, h: (0.86 * W) / H / 2.06 } : { x: 0.675, y: 0.51, h: wide },
       small ? { x: 0.5, y: 0.56, h: (1.5 * W) / H } : { x: 0.53, y: 0.54, h: 1.35 },
     );

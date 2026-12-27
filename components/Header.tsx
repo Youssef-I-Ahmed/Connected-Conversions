@@ -27,6 +27,7 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
       raf = 0;
       const y = scrollY;
       el.toggleAttribute("data-solid", y > 140);
+      el.toggleAttribute("data-moved", y > 12); // phones: the logo is only there at the top
       fold?.set(y > 140);
       const stays = !motion.navHide || stay || calm || y <= 140 || !!fold?.wide() || el.hasAttribute("data-menu");
       if (stays || y < last - 4) el.removeAttribute("data-away");

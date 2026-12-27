@@ -51,7 +51,11 @@ export function Hero({ t, lang }: { t: Copy["hero"]; lang: Lang }) {
   return (
     <div className="hero-track" ref={track}>
       <section className="hero">
-        <img className="hero-img" src="/assets/hero-building.webp" alt="" width={2408} height={1344} fetchPriority="high" />
+        <picture>
+          {/* the same photo with more sky and more ground, for screens that stand upright */}
+          <source media="(max-width: 1100px) and (max-aspect-ratio: 1/1)" srcSet="/assets/hero-building-tall.webp" width={1290} height={3000} />
+          <img className="hero-img" src="/assets/hero-building.webp" alt="" width={2408} height={1344} fetchPriority="high" />
+        </picture>
         <div className="hero-stage" ref={stage} aria-hidden="true" />
         <div className="hero-copy">
           <h1>{t.title.map((l) => <span className="line" key={l}>{l}</span>)}</h1>

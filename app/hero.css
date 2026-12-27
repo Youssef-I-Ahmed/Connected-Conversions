@@ -11,7 +11,7 @@
 :lang(ar) .hero h1 { line-height: 1.35; }
 /* the building fills the right of the picture, so on desktop the Arabic text keeps the open sky on the left, aligned right:
    a little smaller and further out than the English, or its right edge would lie on the building */
-@media (min-width: 901px) {
+@media (min-width: 1101px), (min-width: 901px) and (min-aspect-ratio: 1/1) {
   [dir=rtl] .hero-copy { inset-inline: auto; left: calc(64 * var(--u)); }
   [dir=rtl] .hero h1 { font-size: calc(50 * var(--u)); }
 }
@@ -27,6 +27,19 @@
   .hero .btn { height: 46px; margin-top: 14px; padding: 0 18px; font-size: 15px; }
 }
 
+/* upright phones and tablets have a tall photo: the whole building across the screen, the words on the sky above it */
+@media (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .hero { height: 100svh; background: #e6edf4; }
+  .hero-img { height: 100%; object-position: 50% 72%; }
+  .hero::after { content: none; }
+}
+@media (min-width: 600px) and (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .hero-copy { z-index: 1; inset-inline: 60px; top: 150px; }
+  .hero h1 { font-size: 68px; }
+  .hero-sub { margin-top: 16px; font-size: 27px; color: var(--ink); }
+  .hero .btn { height: 56px; margin-top: 24px; padding: 0 24px; font-size: 18px; }
+}
+
 /* ---------- The scroll story (switch: heroScroll) ----------
    On <html>: hero-wait until the 3D is ready, hero-on while it runs, hero-night in the dark room, hero-flat once it is the photo. */
 .hero-wait .hero-img { opacity: 0; }
@@ -38,7 +51,7 @@
 .hero-on .hero-track .hero { position: sticky; top: 0; }
 .hero-on .hero-copy { z-index: 3; }
 .hero-on:not(.hero-flat) :is(.hero-copy, .hero-room, .hero-hand) { will-change: opacity; } /* ready before the first fade, not during it */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   .hero-on .hero-track { height: 300lvh; }
   .hero-on .hero-track .hero, .hero-wait .hero { height: 100lvh; }
   .hero-wait .hero::after { content: none; }
