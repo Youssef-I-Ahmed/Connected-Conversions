@@ -3,7 +3,7 @@
    Everything stops with the signal, when the page is left. */
 import * as T from 'three';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
-import { clamp, mix, room, solid } from '../hero/hand';
+import { clamp, customerFinger, mix, room, solid } from '../hero/hand';
 
 const CX = 73.75, // the solids are centred on the emblem
   CY = 35.8,
@@ -18,36 +18,6 @@ const between = (list: number[], at: number) => {
   const i = Math.min(list.length - 2, Math.floor(at));
   return mix(list[i], list[i + 1], at - i);
 };
-
-/* The customer's fingers. In the logo they are out of sight behind our palm; from the side they show.
-   Same slant, round ends and gaps as ours, side by side along the pale palm's edge. */
-const knuckle = (i: number) => {
-  const y = 54.1 + (i + 0.5) * 4.25;
-  return [27.6 + (y - 53.5) * 0.617, y];
-};
-function customerFinger(i: number) {
-  const [x, y] = knuckle(i),
-    long = [15.5, 18, 17.5, 15][i],
-    at = (d: number, v: number) => [x + d + v * 0.617, y + d * 0.085 + v],
-    corners = [at(3.4, -1.85), at(3.4, 1.85), at(-long, 1.85), at(-long, -1.85)],
-    out: number[] = [];
-  corners.forEach((p, k) => {
-    const towards = (q: number[], r: number) => {
-      const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      return [p[0] + ((q[0] - p[0]) / l) * r, p[1] + ((q[1] - p[1]) / l) * r];
-    };
-    const r = k > 1 ? 1.45 : 0.3, // round at the tip, square at the palm
-      a = towards(corners[(k + 3) % 4], r),
-      b = towards(corners[(k + 1) % 4], r);
-    for (let j = 0; j <= 6; j++) {
-      const t = j / 6,
-        u = 1 - t,
-        [px, py] = [0, 1].map((n) => u * u * a[n] + 2 * u * t * p[n] + t * t * b[n]);
-      out.push(px, py, px, py, 0);
-    }
-  });
-  return solid(out, 5.4, 0.5, 1.3);
-}
 
 /** The middle of the loop's band, from the hand all the way round. */
 function road() {

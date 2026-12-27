@@ -164,6 +164,36 @@ export function solid(data: number[], thick: number, bevel: number, round: numbe
 
 const tri = (p: T.Vector2[]) => T.ShapeUtils.triangulateShape(p, []);
 
+/* The other hand's four fingers. In the logo they are out of sight behind our palm; on their own, or from the side, they show.
+   Same slant, round ends and gaps as ours, side by side along the pale palm's edge. */
+const knuckle = (i: number) => {
+  const y = 54.1 + (i + 0.5) * 4.25;
+  return [27.6 + (y - 53.5) * 0.617, y];
+};
+export function customerFinger(i: number) {
+  const [x, y] = knuckle(i),
+    long = [15.5, 18, 17.5, 15][i],
+    at = (d: number, v: number) => [x + d + v * 0.617, y + d * 0.085 + v],
+    corners = [at(3.4, -1.85), at(3.4, 1.85), at(-long, 1.85), at(-long, -1.85)],
+    out: number[] = [];
+  corners.forEach((p, k) => {
+    const towards = (q: number[], r: number) => {
+      const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      return [p[0] + ((q[0] - p[0]) / l) * r, p[1] + ((q[1] - p[1]) / l) * r];
+    };
+    const r = k > 1 ? 1.45 : 0.3, // round at the tip, square at the palm
+      a = towards(corners[(k + 3) % 4], r),
+      b = towards(corners[(k + 1) % 4], r);
+    for (let j = 0; j <= 6; j++) {
+      const t = j / 6,
+        u = 1 - t,
+        [px, py] = [0, 1].map((n) => u * u * a[n] + 2 * u * t * p[n] + t * t * b[n]);
+      out.push(px, py, px, py, 0);
+    }
+  });
+  return solid(out, 5.4, 0.5, 1.3);
+}
+
 /* What the lacquer sees: a dark red room with long lamps. */
 export function room(gl: T.WebGLRenderer) {
   const c = document.createElement('canvas');
@@ -275,6 +305,19 @@ export function createHand(canvas: HTMLCanvasElement) {
   pale.position.set(CX - HUB[0], HUB[1] - CY, 0);
   arm.position.set(HUB[0] - CX, CY - HUB[1], 0);
   arm.add(pale);
+  const slant = new T.Vector3(0.525, -0.851, 0), // along the pale palm's edge
+    theirs = [0, 1, 2, 3].map((i) => {
+      const [x, y] = knuckle(i),
+        g = new T.Group(),
+        m = new T.Mesh(customerFinger(i), blush);
+      m.frustumCulled = false;
+      m.castShadow = true;
+      g.position.set(x - HUB[0], HUB[1] - y, -13.6);
+      m.position.set(CX - x, y - CY, 1);
+      g.add(m);
+      arm.add(g);
+      return g;
+    });
   const tone = (inRoom: string, atDawn: string) => [new T.Color(inRoom), new T.Color(atDawn)] as const,
     tones = [tone('#6c1528', '#43161d'), tone('#e9c4bf', '#a37f79')]; // in the red room, and in the photo's dawn
   const line = new T.Vector3(1, -0.095, 0).normalize(),
@@ -351,6 +394,14 @@ export function createHand(canvas: HTMLCanvasElement) {
     fingers.forEach((g, i) => {
       const o = 1 - shut[i];
       g.quaternion.setFromAxisAngle(line, -o * (1.12 + (3 - i) * 0.16));
+    });
+    // the other hand's fingers: open on the way, closed behind our palm. The building has none: they draw in as it rises
+    const hold = smooth(0.55, 1, come),
+      out = 1 - smooth(0, 0.2, land);
+    theirs.forEach((g, i) => {
+      g.quaternion.setFromAxisAngle(slant, (hold - 1) * (0.24 + i * 0.05));
+      g.scale.setScalar(Math.max(out, 0.001));
+      g.visible = out > 0;
     });
     same.run.value = run;
     same.glow.value = glow;
