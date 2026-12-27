@@ -210,7 +210,7 @@ export function createJourney(section: HTMLElement, signal: AbortSignal, lost: (
     now.end += (end - now.end) * k;
     now.yaw += (between(YAW, at) - now.yaw) * k;
 
-    world.scale.setScalar(((small ? 0.9 : 0.54) * span * W) / H / mix(100, 156, now.end));
+    world.scale.setScalar(((small ? Math.min(0.9 * W, 0.58 * H) : 0.54 * W) * span) / H / mix(100, 156, now.end));
     world.position.set((((small ? 0.5 : 0.305) - 0.5) * span * W) / H, (0.5 - (small ? 0.25 : 0.52)) * span, 0);
     all.rotation.set(mix(-0.86, -0.32, now.end), 0, now.yaw + Math.sin(t * 0.35) * 0.03);
     all.position.copy(middle.set(now.x, now.y, -4).applyEuler(all.rotation)).negate();

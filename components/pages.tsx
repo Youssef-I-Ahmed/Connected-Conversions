@@ -78,6 +78,7 @@ export function Subsidiaries({ t }: Props) {
 }
 
 export function Services({ t }: Props) {
+  if (motion.servicesJourney) return <Journey t={t.services} page />;
   return (
     <section className="page services">
       <Title>{t.services.title}</Title>

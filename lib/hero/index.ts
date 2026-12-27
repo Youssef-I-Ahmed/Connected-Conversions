@@ -1,7 +1,7 @@
-import Lenis from 'lenis';
 import { createHero } from './hero';
 import { journeyStops } from '../journey/stops';
-import { createStops, paginate } from './stops';
+import { startPaging } from './paging';
+import { paginate } from './stops';
 
 /** Starts the scroll story on Home: the hero's two scenes, then one stop for every block under it. */
 export function startHome(track: HTMLElement, stage: HTMLElement, signal: AbortSignal) {
@@ -9,20 +9,13 @@ export function startHome(track: HTMLElement, stage: HTMLElement, signal: AbortS
   if (!at) return; // no WebGL: the page as designed
   const sheet = track.closest('main')!;
 
-  const lenis = new Lenis({ lerp: 0.1, virtualScroll: () => false });
-  let raf = requestAnimationFrame(function glide(t) {
-    lenis.raf(t);
-    raf = requestAnimationFrame(glide);
-  });
   const restoration = history.scrollRestoration;
   history.scrollRestoration = 'manual';
   signal.addEventListener('abort', () => {
-    cancelAnimationFrame(raf);
-    lenis.destroy();
     history.scrollRestoration = restoration;
   });
 
-  const stops = createStops(lenis, sheet, signal);
+  const stops = startPaging(sheet, signal);
   const scene = (y: number, t: number) => ({ y, t, slow: true });
   const blocks = [...sheet.querySelectorAll<HTMLElement>('.home-services .title, .home-services .hand-card, .journey .title, .journey-stop')];
   stops.add(() => [
