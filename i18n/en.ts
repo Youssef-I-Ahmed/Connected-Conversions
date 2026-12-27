@@ -6,7 +6,13 @@ export const en = {
   hero: { title: ["CONNECTIONS", "THAT SELL."], sub: ["TURNING CONNECTIONS…", "INTO CONVERSIONS!"], cta: "Get Started" },
   about: {
     title: "About",
-    text: "As the customer acquisition and conversion subsidiary of Connected Group, Connected Conversions connects businesses with the right prospects and turns meaningful opportunities into measurable commercial outcomes. We believe that successful growth goes beyond generating leads or attracting attention. It depends on reaching the right audiences, establishing meaningful engagement, and having the right strategies and processes in place to turn interest into action. From lead generation and qualification to sales funnel development, outreach, and closing, we connect every stage of the acquisition journey to create a more effective path from prospect to customer. Through strategic acquisition approaches, structured sales processes, and performance-driven execution, we help businesses expand their customer base, improve conversion opportunities, and build sustainable revenue growth.",
+    text: [
+      "As the customer acquisition and conversion subsidiary of Connected Group, Connected Conversions connects businesses with the right prospects and turns meaningful opportunities into measurable commercial outcomes.",
+      "We believe that successful growth goes beyond generating leads or attracting attention.",
+      "It depends on reaching the right audiences, establishing meaningful engagement, and having the right strategies and processes in place to turn interest into action.",
+      "From lead generation and qualification to sales funnel development, outreach, and closing, we connect every stage of the acquisition journey to create a more effective path from prospect to customer.",
+      "Through strategic acquisition approaches, structured sales processes, and performance-driven execution, we help businesses expand their customer base, improve conversion opportunities, and build sustainable revenue growth.",
+    ],
     vision: "Vision",
     visionText: "To shape a business landscape where meaningful connections create greater opportunities for commercial success and sustainable growth.",
     mission: "Mission",

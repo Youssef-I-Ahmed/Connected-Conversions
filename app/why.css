@@ -19,13 +19,15 @@
   .title { position: absolute; z-index: 1; inset-inline: 0; top: 6svh; font-size: clamp(19px, min(1.6vw, 2.8svh), 27px); text-align: center; }
   .why-stops { position: absolute; z-index: 1; inset-inline: 24px; top: calc(6svh + clamp(34px, 6.4svh, 62px)); display: grid; grid-template-columns: none; gap: 0; justify-items: center; margin: 0; text-align: center; }
   .why-name { font-size: clamp(32px, min(4.3vw, 7.6svh), 76px); }
+  :is(.title, .why-stops) { transition: opacity .3s; }
+  &.is-leaving :is(.title, .why-stops) { opacity: 0; }
   .why-stop { grid-area: 1 / 1; opacity: 0; translate: 0 22px; pointer-events: none; user-select: none; transition: opacity .22s, translate 0s .22s; }
   .why-stop p { max-width: min(640px, 50vw); margin-inline: auto; }
   .why-stop.on { opacity: 1; translate: 0 0; pointer-events: auto; user-select: auto; transition: opacity .55s .28s, translate .9s cubic-bezier(.22,1,.36,1) .28s; }
 }
 @media (min-width: 768px) {
-  /* the words wait under the open header, and go up once it has folded */
-  .moves .why-ride:not(.is-plain) :is(.title, .why-stops) { transition: translate .7s cubic-bezier(.22,1,.36,1); }
+  /* the words stand under the open header (switch: navStays) */
+  .moves .why-ride:not(.is-plain) :is(.title, .why-stops) { transition: translate .7s cubic-bezier(.22,1,.36,1), opacity .3s; }
   .moves .site:has(.header:not([data-folded])) .why-ride:not(.is-plain) :is(.title, .why-stops) { translate: 0 clamp(52px, 8svh, 84px); }
 }
 @media (max-width: 900px) and (max-aspect-ratio: 1/1) {

@@ -3,6 +3,7 @@
    and the road turns out to be the handshake. Styles: app/why.css. Everything stops with the signal, when the page is left. */
 import * as T from 'three';
 import { clamp, mix } from '../hero/hand';
+import { crowd, FIGURE, NOISE, play } from '../scene';
 import { LINE } from './line';
 
 type Part = { v: string; n: string; i: string };
@@ -41,11 +42,6 @@ const along = (s: number, out: T.Vector3) => {
   return out.copy(TOP[a]).lerp(TOP[a + 1], f - a);
 };
 
-const NOISE = `
-float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-float cloud(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+17.1;a*=.5;}return s;}`;
-
 /** Morning all round: a low sun, thin clouds, far hills. The ground is the same light, further down. */
 const SKY = {
   vertexShader: `varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -83,13 +79,7 @@ const PEOPLE = {
     vAlpha=smoothstep(0.,.02,s)*smoothstep(1.,.96,s)*(1.-.5*off)*smoothstep(1.5,5.,-mv.z);vAt=position.xy*2.;gl_Position=projectionMatrix*mv;
     // a little nearer for the depth test only: the road must not cut the light at their feet
     vec4 nearer=projectionMatrix*vec4(mv.xy,min(mv.z+1.1,-.4),1.);gl_Position.z=nearer.z/nearer.w*gl_Position.w;}`,
-  fragmentShader: `uniform float flat_;varying float vOn,vShine,vAlpha;varying vec2 vAt;
-  void main(){
-    float head=length(vAt-vec2(0.,.3))-.15,body=length(vec2(vAt.x,vAt.y-clamp(vAt.y,-.31,-.09)))-.185;
-    float d=mix(min(head,body),length(vAt)-.3,flat_),w=fwidth(d),core=1.-smoothstep(-w,w,d),halo=exp(-max(d,0.)*mix(11.,8.,vShine))*(.2+.26*vShine)*(1.-.5*flat_)*vOn*(1.-smoothstep(.75,1.,length(vAt)));
-    vec3 c=mix(vec3(.45,.13,.17),mix(vec3(1.,.93,.88),vec3(1.,.985,.94),vShine),vOn);c*=1.-.1*smoothstep(-.1,.14,vAt.x)*core*(1.-flat_);
-    float foot=(1.-smoothstep(.1,.34,length((vAt-vec2(.05,-.5))*vec2(1.,3.6))))*.34*(1.-flat_)*(1.-core);
-    float a=max(core,halo);c=mix(c,vec3(.27,.04,.07),foot/(foot+a+.001));a=max(a,foot)*vAlpha;if(a<.01)discard;gl_FragColor=vec4(c,a);}`,
+  fragmentShader: FIGURE,
 };
 
 /** section: the long box. Its .why-stage sticks, and holds the canvas and one .why-stop for each arch and one for the end.
@@ -209,32 +199,19 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
       return m;
     });
 
-  const count = upright.matches ? 400 : 640,
-    figures = new T.InstancedBufferGeometry(),
-    card = new T.PlaneGeometry(1, 1);
-  let q = 5;
-  const random = () => (q = (q * 16807) % 2147483647) / 2147483647;
-  figures.index = card.index;
-  figures.setAttribute('position', card.attributes.position);
-  figures.setAttribute('seed', new T.InstancedBufferAttribute(new Float32Array(count * 4).map(random), 4));
-  figures.instanceCount = count;
   const spots = new T.DataTexture(new Float32Array(TOP.flatMap((p) => [p.x, p.y, p.z, 1])), POINTS, 1, T.RGBAFormat, T.FloatType);
   spots.needsUpdate = true;
   const flat = { value: 0 },
     people = new T.Mesh(
-      figures,
+      crowd(upright.matches ? 400 : 640),
       new T.ShaderMaterial({ ...PEOPLE, uniforms: { road: { value: spots }, time, flat_: flat, gate: { value: GATES } }, transparent: true, depthWrite: false }),
     );
   people.frustumCulled = false;
   scene.add(people);
 
-  let raf = 0,
-    resting = 0,
-    last = 0,
+  let last = 0,
     shown = -1,
-    near = false,
-    first = true,
-    moving = false;
+    first = true;
   const now = { at: 0 },
     turn = new T.Quaternion(),
     turned = new T.Quaternion(),
@@ -251,30 +228,21 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
     eye.updateProjectionMatrix();
   }
 
-  const wake = () => {
-    if (!raf && near && !document.hidden && !signal.aborted) raf = requestAnimationFrame(frame);
-  };
-  function frame(t: number) {
-    raf = 0;
-    draw(t);
-    // travelling: every frame. At rest only the people walk: 30 pictures a second are plenty
-    clearTimeout(resting);
-    if (moving) wake();
-    else resting = window.setTimeout(wake, 22);
-  }
   function draw(t: number) {
     const travel = section.offsetHeight - stage.offsetHeight,
-      aim = clamp(-section.getBoundingClientRect().top / travel) * LAST,
+      box = section.getBoundingClientRect(),
+      aim = clamp(-box.top / travel) * LAST,
       step = Math.round(aim);
+    if (travel <= 0) return false; // it is just being taken off the page
     if (step !== shown) {
       shown = step;
       texts.forEach((el, i) => el.classList.toggle('on', i === step));
     }
+    section.classList.toggle('is-leaving', box.bottom < innerHeight * 0.85); // the footer comes: the words must not run under the header
     // the page glides already: this only takes the edge off
     now.at += (aim - now.at) * (first ? 1 : 1 - Math.exp(-Math.min(120, t - last) * 0.0095));
     first = false;
     last = t;
-    moving = Math.abs(aim - now.at) > 0.0008;
     time.value = t / 1000;
 
     const tall = upright.matches,
@@ -289,12 +257,12 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
     const ahead = c.clone().sub(a).setZ(0).normalize(),
       from = a.clone().addScaledVector(ahead, tall ? -6.4 : -5.5);
     from.z = Math.max(from.z, c.z - 1) + (tall ? 6.4 : 4.9) + Math.sin(t * 0.0012) * 0.1;
-    b.lerp(c, 0.5).setZ(c.z + (tall ? 6.2 : 5.6 + 0.9 * clamp(1 - at)));
+    b.lerp(c, 0.5).setZ(c.z + (tall ? 6.2 : 6.5));
     turn.setFromRotationMatrix(m4.lookAt(from, b, UP));
     // from above: the logo in the lower part of the picture, under the words
     const v = 2 * Math.tan((eye.fov * Math.PI) / 360),
-      z = Math.max(89 / (tall ? 0.86 : 0.5) / (v * eye.aspect), 44 / (tall ? 0.4 : 0.5) / v),
-      y = z * v * (tall ? 0.09 : 0.14);
+      z = Math.max(89 / (tall ? 0.86 : 0.5) / (v * eye.aspect), 44 / (tall ? 0.4 : 0.44) / v),
+      y = z * v * (tall ? 0.09 : 0.18);
     turned.setFromRotationMatrix(m4.lookAt(a.set(0, y, z), b.set(0, y, 0), c.set(0, 1, 0)));
     eye.position.copy(from).lerp(a, up);
     eye.position.z += Math.sin(up * Math.PI) * 14;
@@ -316,39 +284,9 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
       m.scale.set(1, Math.max(0.001, there), 1);
     });
     gl.render(scene, eye);
+    return Math.abs(aim - now.at) > 0.0008;
   }
 
-  addEventListener('scroll', wake, { passive: true, signal });
-  document.addEventListener('visibilitychange', wake, { signal });
-  const seen = new IntersectionObserver((all) => {
-      near = all.at(-1)!.isIntersecting; // after a jump there can be two: only the last one still holds
-      wake();
-    }),
-    sized = new ResizeObserver(() => {
-      size();
-      wake();
-    });
-  canvas.addEventListener('webglcontextlost', lost, { signal });
-  signal.addEventListener('abort', () => {
-    cancelAnimationFrame(raf);
-    clearTimeout(resting);
-    seen.disconnect();
-    sized.disconnect();
-    [scene, mirrored].forEach((world) =>
-      world.traverse((o) => {
-        if (!(o instanceof T.Mesh)) return;
-        o.geometry.dispose();
-        (o.material as T.Material).dispose();
-      }),
-    );
-    spots.dispose();
-    scene.environment?.dispose();
-    sun.dispose();
-    gl.dispose();
-  });
-  size();
-  draw(performance.now()); // the slow first picture, before anyone looks
-  seen.observe(section);
-  sized.observe(canvas);
+  play({ section, canvas, gl, scenes: [scene, mirrored], signal, lost, size, draw });
   return true;
 }

@@ -21,14 +21,14 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
   useEffect(() => {
     const el = head.current!;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fold = motion.navFold ? foldNav({ host: el, nav: el.querySelector("nav")!, lang: el.querySelector<HTMLElement>(".lang-desk"), mark: { lines: LINES, bars: BARS, hand: HAND }[motion.foldMark] }) : null;
+    const stay = motion.navStays.includes(page), fold = motion.navFold && !stay ? foldNav({ host: el, nav: el.querySelector("nav")!, lang: el.querySelector<HTMLElement>(".lang-desk"), mark: { lines: LINES, bars: BARS, hand: HAND }[motion.foldMark] }) : null;
     let last = scrollY, raf = 0;
     const update = () => {
       raf = 0;
       const y = scrollY;
       el.toggleAttribute("data-solid", y > 140);
       fold?.set(y > 140);
-      const stays = !motion.navHide || calm || y <= 140 || !!fold?.wide() || el.hasAttribute("data-menu");
+      const stays = !motion.navHide || stay || calm || y <= 140 || !!fold?.wide() || el.hasAttribute("data-menu");
       if (stays || y < last - 4) el.removeAttribute("data-away");
       else if (y > last + 4) el.setAttribute("data-away", "");
       // over a burgundy section the logo turns white; nothing is ever drawn behind it
@@ -53,7 +53,7 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
       removeEventListener("resize", queue);
       el.removeEventListener("focusin", show);
     };
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     const btn = head.current!.querySelector<HTMLElement>(".burger")!;

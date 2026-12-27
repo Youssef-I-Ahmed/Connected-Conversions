@@ -4,34 +4,13 @@
 import * as T from 'three';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
 import { clamp, customerFinger, mix, room, solid } from '../hero/hand';
+import { between, CX, road } from './road';
 
-const CX = 73.75, // the solids are centred on the emblem
-  CY = 35.8,
-  RING = 35.45 - CX, // the middle of its left ring
+const RING = 35.45 - CX, // the middle of its left ring
   STOPS = [0.045, 0.24, 0.43, 0.6, 0.79, 1], // where on the loop each service is, 0 to 1
   YAW = [0.34, 0.2, -0.1, -0.36, -0.3, -0.12], // how the emblem is turned there
   LAST = STOPS.length - 1,
   DEPTH = 330; // the eye's distance
-
-/** The value of a list between two of its entries. */
-const between = (list: number[], at: number) => {
-  const i = Math.min(list.length - 2, Math.floor(at));
-  return mix(list[i], list[i + 1], at - i);
-};
-
-/** The middle of the loop's band, from the hand all the way round. */
-function road() {
-  const edge: number[][] = [];
-  for (let i = 0; i < LOOP.length; i += 5) edge.push([LOOP[i + 4], LOOP[i] - CX, CY - LOOP[i + 1]]);
-  const xs: number[] = [],
-    ys: number[] = [];
-  for (let k = 0; k <= 40; k++) {
-    const near = edge.filter((q) => q[0] >= 0 && Math.abs(q[0] - k / 40) < 0.03);
-    xs.push(near.reduce((s, q) => s + q[1], 0) / near.length);
-    ys.push(near.reduce((s, q) => s + q[2], 0) / near.length);
-  }
-  return (u: number) => [between(xs, clamp(u) * 40), between(ys, clamp(u) * 40)];
-}
 
 /** section: the long box. Its .journey-stage sticks, and holds the canvas and one .journey-stop for each service.
     Null without WebGL. lost: the graphics gave up later on. */

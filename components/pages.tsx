@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { BAND, MAIL, PHONE, PIN, TAB } from "@/lib/art";
 import { COMPANIES, CONTACT, href, type Lang } from "@/lib/site";
 import type { Copy } from "@/i18n/en";
+import { AboutCity } from "./AboutCity";
 import { Art } from "./Art";
 import { ContactForm } from "./ContactForm";
 import { Hero } from "./Hero";
@@ -51,10 +52,11 @@ export function Home({ t, lang }: Props) {
 }
 
 export function About({ t }: Props) {
+  if (motion.aboutCity) return <AboutCity t={t.about} />;
   return (
     <section className="page about">
       <Title>{t.about.title}</Title>
-      <p className="body">{t.about.text}</p>
+      <p className="body">{t.about.text.join(" ")}</p>
       <div className="about-vm">
         <HandCard><h2>{t.about.vision}</h2><p>{t.about.visionText}</p></HandCard>
         <HandCard><h2>{t.about.mission}</h2><p>{t.about.missionText}</p></HandCard>
