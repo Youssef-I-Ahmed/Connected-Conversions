@@ -6,6 +6,8 @@ import type { Copy } from "@/i18n/en";
 import { Art } from "./Art";
 import { ContactForm } from "./ContactForm";
 import { Hero } from "./Hero";
+import { Journey } from "./Journey";
+import { motion } from "@/lib/motion-config";
 
 type Props = { t: Copy; lang: Lang };
 
@@ -37,10 +39,12 @@ export function Home({ t, lang }: Props) {
   return (
     <>
       <Hero t={t.hero} lang={lang} />
-      <section className="services home-services">
-        <Title as="h2">{t.services.title}</Title>
-        <ServiceCards t={t.services} appear />
-      </section>
+      {motion.servicesJourney ? <Journey t={t.services} /> : (
+        <section className="services home-services">
+          <Title as="h2">{t.services.title}</Title>
+          <ServiceCards t={t.services} appear />
+        </section>
+      )}
     </>
   );
 }

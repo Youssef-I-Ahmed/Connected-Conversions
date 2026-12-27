@@ -1,0 +1,64 @@
+/* Services on Home (switch: servicesJourney). First the plain list, then what lib/journey turns it into. */
+.journey { background: linear-gradient(#32080f, #491017 60%, #2a060c); color: #fff; }
+.journey-stage { width: min(1240px, 100% - 48px); margin: 0 auto; padding: 110px 0 96px; }
+.journey canvas { display: none; }
+.journey .title { font-size: clamp(34px, min(3.5vw, 6.2svh), 50px); line-height: 1.15; }
+.journey-stops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 56px 48px; margin-top: 48px; }
+.journey h3 { margin-bottom: .55em; font-size: clamp(25px, min(2.7vw, 4.7svh), 46px); font-weight: 700; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+.journey :is(p, li, h4) { font-size: clamp(14px, min(1.2vw, 2.1svh), 20px); line-height: 1.55; }
+.journey :is(p, li) { color: #ecdfe1; }
+.journey h4 { margin: 1.5em 0 .5em; font-weight: 700; }
+.journey li { padding: .42em 0; border-top: 1px solid rgb(255 255 255 / .17); line-height: 1.4; }
+:lang(ar) .journey h3 { line-height: 1.4; }
+:lang(ar) .journey :is(p, li) { line-height: 1.7; }
+
+/* ---------- The road: the stage sticks, one service at a time ----------
+   The stage is as tall as the screen ever gets, what is on it only as tall as it always is: a phone's address bar moves nothing. */
+.moves .journey:not(.is-plain) {
+  --side: clamp(24px, 10vw - 52px, 160px); /* 92 at 1440, where the hero's words start */
+  height: calc(100lvh + 5 * 85svh);
+  .journey-stage { position: sticky; top: 0; width: auto; height: 100lvh; margin: 0; padding: 0; overflow: hidden; background: radial-gradient(50% 62% at 30% 50%, rgb(146 34 54 / .75), transparent), linear-gradient(#32080f, #491017 60%, #2a060c); }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100svh; -webkit-mask: linear-gradient(90deg, #000 51%, transparent 59.5%); mask: linear-gradient(90deg, #000 51%, transparent 59.5%); }
+  .title { position: absolute; z-index: 1; top: clamp(28px, 6svh, 60px); inset-inline-start: var(--side); }
+  /* the text keeps to the right in both languages, the road to the left */
+  .journey-stops { position: absolute; left: 60%; right: var(--side); top: 0; height: 100svh; display: grid; grid-template-columns: none; gap: 0; align-items: center; margin: 0; }
+  .journey-stop { grid-area: 1 / 1; opacity: 0; translate: 0 14px; pointer-events: none; user-select: none; transition: opacity .2s, translate 0s .2s; }
+  .journey-stop.on { opacity: 1; translate: 0 0; pointer-events: auto; user-select: auto; transition: opacity .5s .2s, translate .8s cubic-bezier(.22,1,.36,1) .2s; }
+}
+
+/* upright phones and tablets: the road above, the words under it. The title stands between the logo and the menu button */
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) {
+  .journey .title { font-size: 28px; }
+  .journey h3 { margin-bottom: .4em; font-size: 22px; }
+  .journey :is(p, li, h4) { font-size: 14.5px; line-height: 1.45; }
+  .journey h4 { margin: .9em 0 .35em; }
+  .journey li { padding: .32em 0; line-height: 1.35; }
+  :lang(ar) .journey :is(p, li) { line-height: 1.55; }
+  .moves .journey:not(.is-plain) {
+    .journey-stage { background: radial-gradient(90% 38% at 50% 26%, rgb(146 34 54 / .75), transparent), linear-gradient(#32080f, #491017 60%, #2a060c); }
+    canvas { -webkit-mask: linear-gradient(#000 37svh, transparent 43svh); mask: linear-gradient(#000 37svh, transparent 43svh); }
+    .title { inset-inline: 0; top: calc(100vw / 390 * 44 - .575em); text-align: center; }
+    .journey-stops { left: 24px; right: 24px; top: 44svh; height: 54svh; align-items: start; }
+  }
+}
+@media (min-width: 600px) and (max-width: 900px) and (max-aspect-ratio: 1/1) {
+  .journey h3 { font-size: 34px; }
+  .journey :is(p, li, h4) { font-size: 19px; }
+  .moves .journey:not(.is-plain) .title { top: 34px; }
+  .moves .journey:not(.is-plain) .journey-stops { left: 60px; right: 60px; }
+}
+@media (max-width: 599px) and (max-height: 700px) {
+  .journey :is(p, li, h4) { font-size: 13px; line-height: 1.38; }
+  .journey h3 { font-size: 19px; }
+  .journey li { padding: .2em 0; }
+  .moves .journey:not(.is-plain) .journey-stops { top: 40svh; height: 59svh; }
+}
+/* a phone on its side */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .journey .title { font-size: 24px; }
+  .journey h3 { margin-bottom: .3em; font-size: 18px; }
+  .journey :is(p, li, h4) { font-size: 12.5px; line-height: 1.35; }
+  .journey h4 { margin: .7em 0 .2em; }
+  .journey li { padding: .2em 0; }
+  .moves .journey:not(.is-plain) { .title { top: 18px; } .journey-stops { left: 52%; } canvas { -webkit-mask: linear-gradient(90deg, #000 44%, transparent 51%); mask: linear-gradient(90deg, #000 44%, transparent 51%); } }
+}

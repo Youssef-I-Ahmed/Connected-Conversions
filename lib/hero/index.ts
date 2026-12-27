@@ -1,5 +1,6 @@
 import Lenis from 'lenis';
 import { createHero } from './hero';
+import { journeyStops } from '../journey/stops';
 import { createStops, paginate } from './stops';
 
 /** Starts the scroll story on Home: the hero's two scenes, then one stop for every block under it. */
@@ -23,8 +24,13 @@ export function startHome(track: HTMLElement, stage: HTMLElement, signal: AbortS
 
   const stops = createStops(lenis, sheet, signal);
   const scene = (y: number, t: number) => ({ y, t, slow: true });
-  const blocks = [...sheet.querySelectorAll<HTMLElement>('.home-services .title, .home-services .hand-card')];
-  stops.add(() => [scene(at.shut, 3), scene(at.stop, 2.1), ...paginate(blocks, sheet).filter((y) => y > at.stop + innerHeight * 0.2)]);
+  const blocks = [...sheet.querySelectorAll<HTMLElement>('.home-services .title, .home-services .hand-card, .journey .title, .journey-stop')];
+  stops.add(() => [
+    scene(at.shut, 3),
+    scene(at.stop, 2.1),
+    ...(journeyStops(sheet.querySelector<HTMLElement>('.journey')) ??
+      paginate(blocks, sheet).filter((y) => y > at.stop + innerHeight * 0.2)),
+  ]);
 
   // already on Home, the logo and the Home link go back to the first scene
   document.addEventListener('click', (e) => {

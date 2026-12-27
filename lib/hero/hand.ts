@@ -30,7 +30,7 @@ export type Pose = {
 };
 
 /* A flat shape made solid: a face, a bevel that catches the light, a side, and the same behind. */
-function solid(data: number[], thick: number, bevel: number, round: number) {
+export function solid(data: number[], thick: number, bevel: number, round: number) {
   const n = data.length / 5,
     P: Pair[] = [],
     S: Pair[] = [],
@@ -165,7 +165,7 @@ function solid(data: number[], thick: number, bevel: number, round: number) {
 const tri = (p: T.Vector2[]) => T.ShapeUtils.triangulateShape(p, []);
 
 /* What the lacquer sees: a dark red room with long lamps. */
-function room(gl: T.WebGLRenderer) {
+export function room(gl: T.WebGLRenderer) {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 512;
