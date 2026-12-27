@@ -1,0 +1,12 @@
+/* The rule for the whole site: a word or a short phrase is always UPPERCASE (titles, names, labels, buttons, links, list items).
+   Whole paragraphs stay as they are written, and so do addresses, emails and what a visitor types.
+   New headings and buttons get it by themselves. Anything else that is new and short: give it the class caps, or add it here.
+   Arabic has no capitals, so nothing changes there. */
+h1, h2, h3, h4, button, .caps,
+.btn, .header nav a,
+.service-areas + ul, .why-line,
+.subs .white-card span,
+.careers-lead, .careers-close,
+.form ::placeholder,
+.ft-tag, .ft-col, .ft-bar,
+.nf p { text-transform: uppercase; }

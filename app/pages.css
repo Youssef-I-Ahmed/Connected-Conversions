@@ -2,8 +2,6 @@
 main { display: block; }
 .page { min-height: 100svh; }
 .title { font-size: calc(48 * var(--u)); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
-.page .title, .connect .title { text-transform: uppercase; }
-.page.about .title { text-transform: none; }
 .body { font-size: max(13px, calc(18 * var(--u))); font-weight: 500; line-height: 1.45; letter-spacing: -.005em; color: var(--soft); text-align: justify; }
 .btn { display: inline-block; padding: calc(12 * var(--u)) calc(16 * var(--u)); border-radius: calc(12 * var(--u)); background: var(--ink); color: #fff; font-size: max(13px, calc(14.85 * var(--u))); font-weight: 500; line-height: 1.45; }
 .white-card { display: block; border-radius: calc(20 * var(--u)); background: #fff; box-shadow: 0 calc(5 * var(--u)) calc(16 * var(--u)) rgb(73 16 23 / .25); }
@@ -44,7 +42,7 @@ main { display: block; }
 .about .body { margin-top: calc(50 * var(--u)); color: rgb(73 16 23 / .6); }
 .about-vm { display: grid; grid-template-columns: repeat(2, calc(440 * var(--u))); justify-content: center; gap: calc(74 * var(--u)); margin-top: calc(150 * var(--u)); }
 .about-vm .hand-card { --w: 440; min-height: calc(456 * var(--u)); padding: calc(108 * var(--u)) calc(63 * var(--u)) calc(60 * var(--u)); }
-.about-vm h2 { font-size: calc(19.5 * var(--u)); font-weight: 700; line-height: 1.45; text-transform: uppercase; }
+.about-vm h2 { font-size: calc(19.5 * var(--u)); font-weight: 700; line-height: 1.45; }
 .about-vm p { margin-top: calc(24 * var(--u)); font-size: max(13px, calc(18.58 * var(--u))); line-height: 1.45; letter-spacing: -.005em; color: rgb(73 16 23 / .7); text-align: start; }
 
 /* ---------- Subsidiaries ---------- */
@@ -61,7 +59,7 @@ main { display: block; }
 .services-grid .hand-card { min-height: calc(593 * var(--u)); }
 .services-grid :is(.service-name, .service-areas) { font-size: max(12px, calc(16.5 * var(--u))); font-weight: 900; line-height: 1.6; }
 .services-grid p { font-size: max(12px, calc(16.5 * var(--u))); font-weight: 500; line-height: 1.6; color: rgb(73 16 23 / .5); }
-.services-grid .service-areas { margin-top: calc(22 * var(--u)); text-transform: uppercase; }
+.services-grid .service-areas { margin-top: calc(22 * var(--u)); }
 .services-grid li { position: relative; font-size: max(12px, calc(16.5 * var(--u))); font-weight: 500; line-height: 1.6; }
 .services-grid li::before { content: ""; position: absolute; inset-inline-start: calc(-15 * var(--u)); top: .67em; width: .3em; height: .3em; border-radius: 50%; background: currentColor; }
 :lang(ar) .services-grid :is(.service-name, .service-areas) { font-weight: 800; }
@@ -73,9 +71,9 @@ main { display: block; }
 .band { position: absolute; left: 0; top: 0; width: 100%; }
 .why-grid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(31 * var(--u)) calc(38.5 * var(--u)); }
 .why .white-card { min-height: calc(323 * var(--u)); padding: calc(48 * var(--u)) calc(36 * var(--u)) calc(36 * var(--u)) calc(41 * var(--u)); }
-.why h2 { font-size: max(12.5px, calc(16.1 * var(--u))); font-weight: 500; line-height: 1.5; text-transform: uppercase; }
+.why h2 { font-size: max(12.5px, calc(16.1 * var(--u))); font-weight: 500; line-height: 1.5; }
 .why .white-card p { margin-top: calc(12 * var(--u)); font-size: max(12.5px, calc(16.1 * var(--u))); line-height: 1.5; color: var(--soft); }
-.why-line { margin-top: calc(57 * var(--u)); font-size: calc(21.9 * var(--u)); font-weight: 700; line-height: 1.5; text-align: center; text-transform: uppercase; }
+.why-line { margin-top: calc(57 * var(--u)); font-size: calc(21.9 * var(--u)); font-weight: 700; line-height: 1.5; text-align: center; }
 
 /* ---------- Careers ---------- */
 .careers { width: calc(1106 * var(--u)); margin: 0 auto; padding: calc(255 * var(--u)) 0 calc(150 * var(--u)); color: var(--soft); font-size: max(14px, calc(23.64 * var(--u))); line-height: 1.334; }

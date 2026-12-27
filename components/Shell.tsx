@@ -12,6 +12,7 @@ import "@/app/why.css";
 import "@/app/city.css";
 import "@/app/footer.css";
 import "@/app/cursor.css";
+import "@/app/caps.css";
 
 // Runs before the first paint, so elements that animate in never flash.
 // hero-wait: Home opens in the hero's dark room until components/Hero.tsx has the 3D ready, six seconds at most.
