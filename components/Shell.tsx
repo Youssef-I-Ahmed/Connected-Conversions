@@ -10,6 +10,7 @@ import "@/app/hero.css";
 import "@/app/journey.css";
 import "@/app/why.css";
 import "@/app/city.css";
+import "@/app/place.css";
 import "@/app/footer.css";
 import "@/app/cursor.css";
 import "@/app/caps.css";

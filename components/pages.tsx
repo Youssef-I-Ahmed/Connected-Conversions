@@ -5,6 +5,7 @@ import { COMPANIES, CONTACT, href, type Lang } from "@/lib/site";
 import type { Copy } from "@/i18n/en";
 import { AboutCity } from "./AboutCity";
 import { Art } from "./Art";
+import { CareersPlace } from "./CareersPlace";
 import { ContactForm } from "./ContactForm";
 import { Hero } from "./Hero";
 import { Journey } from "./Journey";
@@ -107,11 +108,12 @@ export function WhyUs({ t }: Props) {
 }
 
 export function Careers({ t }: Props) {
+  if (motion.careersPlace) return <CareersPlace t={t.careers} />;
   return (
     <section className="page careers">
       <Title>{t.careers.title}</Title>
       <p className="careers-lead">{t.careers.lead}</p>
-      <p className="careers-text">{t.careers.text}</p>
+      <p className="careers-text">{t.careers.text.join(" ")}</p>
       <p className="careers-close">{t.careers.close}</p>
     </section>
   );

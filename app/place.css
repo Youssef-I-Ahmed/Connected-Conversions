@@ -1,0 +1,70 @@
+/* Careers (switch: careersPlace). First the plain page, then what lib/careers turns it into: a crowd that becomes the logo, one text at a time. */
+.place { background: #f7e4dd; color: var(--ink); }
+.place-stage { width: min(820px, 100% - 48px); margin: 0 auto; padding: 190px 0 110px; }
+.place canvas { display: none; }
+.place-stops { display: grid; gap: 40px; }
+.place-name { font-size: clamp(44px, min(6vw, 10.5svh), 112px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+.place-close { font-size: clamp(28px, min(3.4vw, 6.1svh), 60px); font-weight: 700; letter-spacing: -.025em; line-height: 1.12; }
+.place-close span { display: block; text-wrap: balance; }
+.place-close span + span { margin-top: .3em; }
+.place p { font-size: clamp(16px, min(1.5vw, 2.7svh), 25px); line-height: 1.5; text-wrap: pretty; }
+.place p.place-lead { font-size: clamp(17px, min(1.75vw, 3.1svh), 29px); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.place :is(.place-name, p) + p { margin-top: 1em; }
+:lang(ar) .place :is(.place-name, .place-close) { letter-spacing: 0; line-height: 1.35; }
+:lang(ar) .place p { line-height: 1.75; }
+
+/* ---------- The crowd: the stage sticks, one scene at a time ---------- */
+.moves .place:not(.is-plain) {
+  --side: clamp(24px, 10vw - 52px, 160px);
+  height: calc(100lvh + 3 * 85svh);
+  .place-stage { position: sticky; top: 0; width: auto; height: 100lvh; margin: 0; padding: 0; overflow: hidden; }
+  canvas { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100svh; opacity: 0; transition: opacity .8s; }
+  &.is-ready canvas { opacity: 1; }
+  .place-stage::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(247 228 221 / .95), rgb(247 228 221 / .74) 30%, transparent 48%); }
+  &:dir(rtl) .place-stage::before { background: radial-gradient(24% 26% at 96% 4%, rgb(247 228 221 / .96) 35%, transparent), linear-gradient(90deg, rgb(247 228 221 / .95), rgb(247 228 221 / .86) 38%, transparent 52%); } /* Arabic starts at the inner edge, and has its logo on the right */
+  /* the text keeps to the left in both languages, the people to the right */
+  .place-stops { position: absolute; z-index: 2; left: var(--side); width: min(34vw, 660px); top: 0; height: 100svh; gap: 0; align-items: center; transition: opacity .3s; }
+  &.is-leaving .place-stops { opacity: 0; }
+  .place-stop { grid-area: 1 / 1; padding-top: 5svh; opacity: 0; translate: 0 24px; pointer-events: none; user-select: none; transition: opacity .22s, translate 0s .22s; }
+  .place-stop.on { opacity: 1; translate: 0 0; pointer-events: auto; user-select: auto; transition: opacity .6s .4s, translate .9s cubic-bezier(.22,1,.36,1) .4s; }
+}
+@media (min-width: 768px) {
+  .page-careers .header :is(nav, .lang-desk) { background: rgb(255 246 242 / .72); } /* the crowd passes under it */
+}
+
+/* upright phones and tablets: the people above, the words under them */
+@media (max-width: 900px) and (max-aspect-ratio: 1/1) {
+  .place-stage { padding-top: 124px; }
+  .place-name { font-size: 40px; }
+  .place-close { font-size: 26px; }
+  .place p { font-size: 15.5px; line-height: 1.46; }
+  .place p.place-lead { font-size: 17px; }
+  :lang(ar) .place p { line-height: 1.62; }
+  .moves .place:not(.is-plain) {
+    .place-stage::before, &:dir(rtl) .place-stage::before { background: linear-gradient(rgb(247 228 221 / .92) 4%, transparent 17%), linear-gradient(transparent 38%, rgb(247 228 221 / .95) 62%); }
+    .place-stops { left: 24px; right: 24px; width: auto; align-items: end; }
+    .place-stop { padding: 0 0 34px; }
+  }
+}
+@media (min-width: 600px) and (max-width: 900px) and (max-aspect-ratio: 1/1) {
+  .place-name { font-size: 64px; }
+  .place-close { font-size: 42px; }
+  .place p { font-size: 21px; }
+  .place p.place-lead { font-size: 25px; }
+  .moves .place:not(.is-plain) .place-stops { left: 60px; right: 60px; }
+}
+@media (max-width: 599px) and (max-height: 700px) {
+  .place-name { font-size: 32px; }
+  .place-close { font-size: 21px; }
+  .place p { font-size: 13.5px; line-height: 1.4; }
+  .place p.place-lead { font-size: 15px; }
+  .moves .place:not(.is-plain) .place-stop { padding-bottom: 22px; }
+}
+/* a phone on its side */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .place-name { font-size: 32px; }
+  .place-close { font-size: 21px; }
+  .place p { font-size: 13px; line-height: 1.4; }
+  .place p.place-lead { font-size: 15px; }
+  .moves .place:not(.is-plain) { .place-stops { width: 38vw; } .place-stop { padding-top: 40px; } }
+}

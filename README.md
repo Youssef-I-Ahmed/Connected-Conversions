@@ -19,6 +19,7 @@ npm run art     # only after replacing the .fig: rebuilds lib/art.ts, app/cursor
 | Services, on Home and their own page (3D road, scroll) | `components/Journey.tsx`, `lib/journey/`, `app/journey.css` |
 | About (3D city whose streets are the logo, scroll) | `components/AboutCity.tsx`, `lib/about/`, `app/city.css` |
 | Why us (3D ride along the logo, scroll) | `components/WhyRide.tsx`, `lib/why/`, `app/why.css`, `public/assets/why-road.json` |
+| Careers (3D crowd that becomes the logo, scroll) | `components/CareersPlace.tsx`, `lib/careers/`, `app/place.css` |
 | UPPERCASE for every word and short phrase | `app/caps.css` |
 | Page styles (desktop, then phones and tablets) | `app/pages.css` |
 | Header and footer, sized by the group's shared standard | `app/header.css`, `app/footer.css` |

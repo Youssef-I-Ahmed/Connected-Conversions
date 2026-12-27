@@ -47,7 +47,11 @@ export const en = {
   careers: {
     title: "Careers",
     lead: "Great conversions start with great people!",
-    text: "At Connected Conversions, we bring together strategists, sales professionals, marketers, and creative problem-solvers who believe selling should make a meaningful difference. We foster an environment where ideas are welcomed, expertise is valued, and collaboration turns complex challenges into practical solutions. Whether you're generating leads, developing sales funnels, or building lasting client relationships, your contribution helps shape what comes next.",
+    text: [
+      "At Connected Conversions, we bring together strategists, sales professionals, marketers, and creative problem-solvers who believe selling should make a meaningful difference.",
+      "We foster an environment where ideas are welcomed, expertise is valued, and collaboration turns complex challenges into practical solutions.",
+      "Whether you're generating leads, developing sales funnels, or building lasting client relationships, your contribution helps shape what comes next.",
+    ],
     close: "Bring your ideas. Connect your expertise. Make connections that sell.",
   },
   connect: {

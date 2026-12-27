@@ -6,7 +6,7 @@ h1, h2, h3, h4, button, .caps,
 .btn, .header nav a,
 .service-areas + ul, .why-line,
 .subs .white-card span,
-.careers-lead, .careers-close,
+.careers-lead, .place-lead, .careers-close,
 .form ::placeholder,
 .ft-tag, .ft-col, .ft-bar,
 .nf p { text-transform: uppercase; }
