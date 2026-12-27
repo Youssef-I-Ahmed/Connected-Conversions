@@ -8,6 +8,7 @@ import "@/app/header.css";
 import "@/app/pages.css";
 import "@/app/hero.css";
 import "@/app/journey.css";
+import "@/app/why.css";
 import "@/app/footer.css";
 import "@/app/cursor.css";
 

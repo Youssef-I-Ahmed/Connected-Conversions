@@ -1,5 +1,5 @@
 import { createHero } from './hero';
-import { journeyStops } from '../journey/stops';
+import { stageStops } from '../journey/stops';
 import { startPaging } from './paging';
 import { paginate } from './stops';
 
@@ -21,7 +21,7 @@ export function startHome(track: HTMLElement, stage: HTMLElement, signal: AbortS
   stops.add(() => [
     scene(at.shut, 3),
     scene(at.stop, 2.1),
-    ...(journeyStops(sheet.querySelector<HTMLElement>('.journey')) ??
+    ...(stageStops(sheet.querySelector<HTMLElement>('.journey'), 'journey') ??
       paginate(blocks, sheet).filter((y) => y > at.stop + innerHeight * 0.2)),
   ]);
 

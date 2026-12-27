@@ -17,6 +17,7 @@ npm run art     # only after replacing the .fig: rebuilds lib/art.ts, app/cursor
 | Effect switches | `lib/motion-config.ts` |
 | Home hero (3D emblem, scroll) | `components/Hero.tsx`, `lib/hero/`, `app/hero.css` |
 | Services, on Home and their own page (3D road, scroll) | `components/Journey.tsx`, `lib/journey/`, `app/journey.css` |
+| Why us (3D ride along the logo, scroll) | `components/WhyRide.tsx`, `lib/why/`, `app/why.css`, `public/assets/why-road.json` |
 | Page styles (desktop, then phones and tablets) | `app/pages.css` |
 | Header and footer, sized by the group's shared standard | `app/header.css`, `app/footer.css` |
 

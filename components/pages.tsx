@@ -7,6 +7,7 @@ import { Art } from "./Art";
 import { ContactForm } from "./ContactForm";
 import { Hero } from "./Hero";
 import { Journey } from "./Journey";
+import { WhyRide } from "./WhyRide";
 import { motion } from "@/lib/motion-config";
 
 type Props = { t: Copy; lang: Lang };
@@ -88,6 +89,7 @@ export function Services({ t }: Props) {
 }
 
 export function WhyUs({ t }: Props) {
+  if (motion.whyRide) return <WhyRide t={t.why} />;
   return (
     <section className="page why">
       <Title>{t.why.title}</Title>

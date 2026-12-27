@@ -1,7 +1,7 @@
 import { startPaging } from '../hero/paging';
-import { journeyStops } from './stops';
+import { stageStops } from './stops';
 
-/** The Services page: one scroll, one service. */
-export function pageJourney(section: HTMLElement, signal: AbortSignal) {
-  startPaging(section.closest('main')!, signal).add(() => journeyStops(section) ?? []);
+/** A section that is a page of its own: one scroll, one of its stops. name, t: see stageStops */
+export function pageStops(section: HTMLElement, signal: AbortSignal, name: string, t?: number) {
+  startPaging(section.closest('main')!, signal).add(() => stageStops(section, name, t) ?? []);
 }

@@ -2,6 +2,7 @@
 export const motion = {
   heroScroll: true, // Home: the 3D emblem that shakes hands and becomes the building, one scroll at a time (lib/hero)
   servicesJourney: true, // Home and Services: the six services as stops on the logo's road (lib/journey). false: the six cards
+  whyRide: true, // Why us: a ride along the logo laid down as a road, one reason at each arch (lib/why). false: the white cards
   typewriter: true, // Figma: page titles type themselves once
   appear: true, // the service cards on Home rise in and a hand takes each one
   cardHover: true, // Figma: cards and buttons scale under the mouse
