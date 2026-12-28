@@ -1,20 +1,28 @@
-/* The preloader and the way from page to page (switches: preloader, pageFingers): four fingers from the logo's hand, across the whole screen.
+/* The preloader and the way from page to page (switches: preloader, pageFingers): four fingers across the whole screen, their ends cut
+   as those of the logo's hand, each on a strip of paper that shows as a thin line between them.
    Which of them is on the screen is a class on <html>: see lib/fingers.ts. */
-.fingers { position: fixed; z-index: 100; inset: 0 0 auto; height: 100vh; height: 100lvh; display: none; overflow: hidden; color: var(--ink); direction: ltr; }
+.fingers { --h: 25lvh; --line: calc(var(--h) * .017); --lean: 19.3deg; --past: calc(var(--h) * -.225);
+  position: fixed; z-index: 100; inset: 0 0 auto; height: 100vh; height: 100lvh; display: none; overflow: hidden; direction: ltr; }
+@media (orientation: portrait) { .fingers { --lean: 11.2deg; --past: calc(var(--h) * -.4); } }
 :is(.fingers-load, .fingers-held, .fingers-move) .fingers { display: block; }
-.fingers-load:not(.fingers-move) .fingers { background: #f7e4dd; }
-.fingers-one { --h: 25lvh; position: absolute; left: calc(var(--h) / -2); right: calc(var(--h) / -2); height: calc(var(--h) + 1px); border-radius: var(--h); overflow: hidden; transform: translateX(-101%); will-change: transform; color: #fff; }
-.fingers-held .fingers-one { transform: none; }
-.fingers-in { position: absolute; left: 0; right: 0; height: 100lvh; will-change: transform; }
-.fingers-one:nth-of-type(1) { top: 0; background: #5b1722; }
-.fingers-one:nth-of-type(2) { top: 25lvh; background: #541420; .fingers-in { top: -25lvh; } }
-.fingers-one:nth-of-type(3) { top: 50lvh; background: #4d121b; .fingers-in { top: -50lvh; } }
-.fingers-one:nth-of-type(4) { top: 75lvh; background: #491017; .fingers-in { top: -75lvh; } }
-.fingers-logo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(62vw, 82svh, 360px); overflow: visible; }
+/* a leaning bar, and on it the logo and the name, straight and where they are on the screen */
+.fingers-bar { --edge: 0px; box-sizing: border-box; position: absolute; left: var(--past); right: var(--past); top: calc(var(--i) * var(--h)); overflow: hidden; border-bottom-right-radius: calc(var(--h) * .035);
+  transform-origin: 50% calc(var(--h) / 2); transform: translateX(-101%) skewX(calc(-1 * var(--lean))); will-change: transform; }
+.fingers-in { position: absolute; left: 0; right: 0; top: calc(var(--i) * var(--h) * -1 - var(--edge)); height: 100lvh;
+  transform-origin: 50% calc((var(--i) + .5) * var(--h)); transform: skewX(var(--lean)) translateX(101%); will-change: transform; }
+.fingers-paper { height: calc(var(--h) + 1px); background: #f7e4dd; color: #3a0f16; --hand: #c98f92; }
+/* the line is part of the bar, so that it stays as thick all the way */
+.fingers-one { --edge: calc(var(--line) / 2); height: var(--h); border: solid #f7e4dd; border-width: var(--edge) 0; background: #5b1722; color: #fff; --hand: #eab3a6; }
+.fingers-one:nth-child(6) { background: #50141e; }
+.fingers-one:nth-child(7) { background: #45111a; }
+.fingers-one:nth-child(8) { background: #3a0f16; }
+/* in from the first paint: the paper of the preloader, and all of it after a change of language */
+:is(.fingers-load, .fingers-held) .fingers-paper, .fingers-held .fingers-one { transform: skewX(calc(-1 * var(--lean))); .fingers-in { transform: skewX(var(--lean)); } }
+.fingers-logo { position: absolute; left: 50%; top: 37.5%; translate: -50% -50%; width: min(21.75vw, 40svh); overflow: visible; }
 .fingers-logo path { fill: currentColor; }
-.fingers > .fingers-logo .a1 { fill: #c98f92; }
-.fingers-in .fingers-logo .a1 { fill: #eab3a6; }
-.fingers-word { position: absolute; left: 0; right: 0; top: 37.5%; translate: 0 -50%; text-align: center; font-size: clamp(38px, min(11.5vw, 15svh), 84px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; text-transform: uppercase; }
+.fingers-logo .a1 { fill: var(--hand); }
+.fingers-word { position: absolute; left: 0; right: 0; top: 37.5%; translate: 0 -50%; text-align: center; font-size: min(5.55vw, 15svh); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; text-transform: uppercase; }
+@media (orientation: portrait) { .fingers-logo { width: min(54vw, 40svh); } .fingers-word { font-size: min(11.6vw, 15svh); } }
 /* the logo while the site loads, a name between pages */
-:not(.fingers-load) > body .fingers-logo, .fingers-load .fingers-word, .fingers-move .fingers > .fingers-logo { display: none; }
+:not(.fingers-load) > body .fingers-logo, .fingers-load .fingers-word { display: none; }
 @media (prefers-reduced-motion: reduce) { .fingers { display: none !important; } }

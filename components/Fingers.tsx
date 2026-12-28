@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LOGO } from "@/lib/art";
 import { isReady, sweep } from "@/lib/fingers";
 import { motion } from "@/lib/motion-config";
@@ -66,13 +66,13 @@ export function Fingers({ lang }: { lang: Lang }) {
   const word = target ?? nameOf(path, lang);
   return (
     <div className="fingers" ref={root} aria-hidden="true">
-      <Art art={LOGO} className="fingers-logo" />
-      {[0, 1, 2, 3].map((i) => (
-        <div className="fingers-one" key={i}><div className="fingers-in">
+      {/* the paper under each finger first, then the four fingers */}
+      {["fingers-paper", "fingers-one"].flatMap((kind) => [0, 1, 2, 3].map((i) => (
+        <div className={`fingers-bar ${kind}`} style={{ "--i": i } as CSSProperties} key={kind + i}><div className="fingers-in">
           <Art art={LOGO} className="fingers-logo" />
           <span className="fingers-word" lang={word && /[a-z]/i.test(word) ? "en" : "ar"}>{word}</span>
         </div></div>
-      ))}
+      )))}
     </div>
   );
 }

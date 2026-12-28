@@ -2,9 +2,13 @@
    the next page is being built behind them. On <html>: fingers-load is the preloader, fingers-held a screen that starts covered
    (both are set before the first paint, in components/Shell.tsx), fingers-move the way from page to page. */
 
-const IN = { duration: 520, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'both' } as const,
-  OUT = { duration: 560, easing: 'cubic-bezier(.6,0,.85,.35)', fill: 'both' } as const,
-  GAP = 80, // from one finger to the next
+// from page to page, all of it: 2.26 s when the next page is ready in time
+const PAPER = { duration: 340, easing: 'cubic-bezier(.33,1,.68,1)', fill: 'both' } as const, // the paper is there before the finger
+  IN = { duration: 673, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'both' } as const,
+  OUT = { duration: 684, easing: 'cubic-bezier(.32,0,.67,0)', fill: 'both' } as const,
+  LATE = 92, // the finger after its paper
+  GAP = 94, GAP_OUT = 84, // from one finger to the next
+  READ = 276, // with all of them in
   LONGEST = 8000; // the preloader never stands in the way for longer
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -23,14 +27,18 @@ async function until(ok: () => boolean, most: number, signal: AbortSignal) {
 
 export function sweep(root: HTMLElement, signal: AbortSignal) {
   const html = document.documentElement,
+    papers = [...root.querySelectorAll<HTMLElement>('.fingers-paper')],
     fingers = [...root.querySelectorAll<HTMLElement>('.fingers-one')];
   let held: AbortController | null = null, // while they are on the screen
     running: Animation[] = [];
 
-  /** One finger from one side to another. What is on it stands still: it goes back as far as the finger goes on. */
+  /** One finger, or its paper, from one side to another. It leans (--lean in app/fingers.css); what is on it stands still and straight:
+      it goes back as far as the finger goes on. */
   const slide = (finger: HTMLElement, from: number, to: number, how: KeyframeAnimationOptions) => {
-    const run = ([on, way]: [Element, number]) => on.animate([{ transform: `translateX(${from * way}%)` }, { transform: `translateX(${to * way}%)` }], how),
-      both = ([[finger, 1], [finger.firstElementChild!, -1]] as [Element, number][]).map(run);
+    const on = (x: number) => `translateX(${x}%) skewX(calc(-1 * var(--lean)))`,
+      back = (x: number) => `skewX(var(--lean)) translateX(${-x}%)`,
+      both = [finger.animate([{ transform: on(from) }, { transform: on(to) }], how),
+        finger.firstElementChild!.animate([{ transform: back(from) }, { transform: back(to) }], how)];
     running.push(...both);
     return both[0].finished.then(() => {}, () => {});
   };
@@ -40,6 +48,14 @@ export function sweep(root: HTMLElement, signal: AbortSignal) {
     running = [];
     held?.abort();
     held = null;
+  };
+  /** The bars and the line between them on whole pixels of this screen: the line is as thick all the way. */
+  const fit = () => {
+    const whole = (size: number) => Math.round(size * devicePixelRatio) / devicePixelRatio,
+      bar = Math.ceil((root.offsetHeight / 4) * devicePixelRatio) / devicePixelRatio;
+    if (!bar) return;
+    root.style.setProperty('--h', `${bar}px`);
+    root.style.setProperty('--line', `${2 * whole((bar * 0.017) / 2)}px`);
   };
   /** Nothing scrolls or opens behind them. */
   const hold = () => {
@@ -52,9 +68,11 @@ export function sweep(root: HTMLElement, signal: AbortSignal) {
     ['wheel', 'touchstart', 'touchmove', 'keydown'].forEach((name) => addEventListener(name, stop, { capture: true, passive: false, signal: held!.signal }));
   };
   const leave = async () => {
-    html.classList.add('fingers-move'); // the paper under them goes, the page is there
+    const far = Math.max(101, (100 * (innerWidth + innerHeight * 0.85)) / fingers[0].offsetWidth); // well past the edge: still speeding up there
+    const gone = [papers, fingers].flatMap((all) => all.map((f, i) => slide(f, 0, far, { ...OUT, delay: i * GAP_OUT })));
+    html.classList.add('fingers-move');
     html.classList.remove('fingers-held');
-    await Promise.all(fingers.map((f, i) => slide(f, 0, 101, { ...OUT, delay: i * GAP })));
+    await Promise.all(gone);
     if (!signal.aborted) clear();
   };
 
@@ -66,6 +84,7 @@ export function sweep(root: HTMLElement, signal: AbortSignal) {
     /** The preloader: a finger for the script that runs now, for the letters, for the pictures, and for the 3D. */
     async load() {
       hold();
+      fit();
       const start = performance.now(),
         left = () => LONGEST - (performance.now() - start);
       let fonts = false,
@@ -90,12 +109,17 @@ export function sweep(root: HTMLElement, signal: AbortSignal) {
     close() {
       hold();
       html.classList.add('fingers-move');
-      return Promise.all(fingers.map((f, i) => slide(f, -101, 0, { ...IN, delay: i * GAP })));
+      fit();
+      return Promise.all([
+        ...papers.map((f, i) => slide(f, -101, 0, { ...PAPER, delay: i * GAP })),
+        ...fingers.map((f, i) => slide(f, -101, 0, { ...IN, delay: LATE + i * GAP })),
+      ]);
     },
     /** They leave when the page behind them is ready. */
     async open(ready: () => boolean, most: number) {
       hold();
-      await wait(140); // time to read the name
+      fit();
+      await wait(READ); // time to read the name
       await until(ready, most, signal);
       if (!signal.aborted) await leave();
     },
