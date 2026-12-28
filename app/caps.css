@@ -1,5 +1,6 @@
 /* The rule for the whole site: a word or a short phrase is always UPPERCASE (titles, names, labels, buttons, links).
-   Not the items of a list: the key areas of a service and the sister companies in the footer stay as they are written, and so do new lists.
+   Not the items of a list: the key areas of a service (with the line "Key areas:" over them) and the sister companies in the footer
+   stay as they are written, and so do new lists.
    Whole paragraphs stay as they are written, and so do addresses, emails and what a visitor types.
    New headings and buttons get it by themselves. Anything else that is new and short: give it the class caps, or add it here.
    Arabic has no capitals, so nothing changes there. */
@@ -11,4 +12,4 @@ h1, h2, h3, h4, button, .caps,
 .form ::placeholder,
 .ft-tag, .ft-col, .ft-bar,
 .nf p { text-transform: uppercase; }
-.ft-companies ul { text-transform: none; }
+.service-areas, .ft-companies ul { text-transform: none; }
