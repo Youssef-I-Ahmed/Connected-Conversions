@@ -3,6 +3,7 @@
    Styles: app/ring.css. Everything stops with the signal, when the page is left. */
 import * as T from 'three';
 import { clamp, mix, smooth } from '../hero/hand';
+import { pageTop } from '../hero/stops';
 import { play } from '../scene';
 import { arm, shapes, sign, solids, type Mark } from './arm';
 
@@ -16,6 +17,26 @@ const N = 8,
   RISE = 19, // and climbs over the next
   REACH = 52, // from the wrist to the fingertips
   BIG = 1.16; // the arms in the first scene
+
+/* The way down the section: first the arms become a ring, then a shorter piece for each next company. As in ring.css, in svh. */
+const FIRST = 110,
+  EACH = 60;
+
+/** How far the page is. ring: 0 to 1 while it closes. company: 0 at the first one, 1 at the second… */
+export function scrolled(section: HTMLElement, count: number) {
+  const travel = section.offsetHeight - section.querySelector<HTMLElement>('.ring-stage')!.offsetHeight,
+    way = (-section.getBoundingClientRect().top / Math.max(1, travel)) * (FIRST + EACH * (count - 1));
+  return { travel, ring: clamp(way / FIRST), company: (way - FIRST) / EACH };
+}
+
+/** Where the page rests: the arms, then the companies one by one. */
+export function resting(section: HTMLElement, count: number) {
+  const stage = section.querySelector<HTMLElement>('.ring-stage')!;
+  if (getComputedStyle(stage).position !== 'sticky') return [];
+  const from = pageTop(section),
+    unit = (section.offsetHeight - stage.offsetHeight) / (FIRST + EACH * (count - 1));
+  return [{ y: from }, ...Array.from({ length: count }, (_, i) => ({ y: from + (FIRST + EACH * i) * unit, t: i ? 0.95 : 2.2, slow: !i }))];
+}
 
 /** What the arms are lit by and what shines on them: a pale room with a few windows. */
 function room(gl: T.WebGLRenderer) {
@@ -42,11 +63,11 @@ function room(gl: T.WebGLRenderer) {
 }
 
 /** section: the long box. Its .ring-stage sticks, and holds the canvas, the title and the words.
-    picked: which company is read now. pick: the visitor touched an arm, or swiped. Null without WebGL. lost: the graphics gave up later on. */
+    picked: which company is read now. pick: the visitor touched an arm, or swiped; null when only the scroll counts. Null without WebGL. lost: the graphics gave up later on. */
 export async function createRing(
   section: HTMLElement,
   companies: Company[],
-  { picked, pick, signal, lost }: { picked: () => number; pick: (i: number) => void; signal: AbortSignal; lost: () => void },
+  { picked, pick, signal, lost }: { picked: () => number; pick: ((i: number) => void) | null; signal: AbortSignal; lost: () => void },
 ) {
   const stage = section.querySelector<HTMLElement>('.ring-stage')!,
     title = section.querySelector<HTMLElement>('.ring-title')!,
@@ -133,9 +154,8 @@ export async function createRing(
   }
 
   function draw(t: number) {
-    const travel = section.offsetHeight - stage.offsetHeight,
-      box = section.getBoundingClientRect(),
-      aim = clamp(-box.top / travel);
+    const { travel, ring: aim } = scrolled(section, N),
+      box = section.getBoundingClientRect();
     if (travel <= 0) return false; // it is just being taken off the page
     section.classList.toggle('is-open', aim > 0.5);
     section.classList.toggle('is-leaving', box.bottom < innerHeight * 0.85);
@@ -217,7 +237,7 @@ export async function createRing(
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; }, { signal });
   canvas.addEventListener('pointercancel', () => { down = null; }, { signal });
   canvas.addEventListener('pointerup', (e) => {
-    if (!down) return;
+    if (!down || !pick) return;
     const x = e.clientX - down.x,
       y = e.clientY - down.y,
       box = canvas.getBoundingClientRect();

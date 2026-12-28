@@ -1,8 +1,8 @@
 /* Subsidiaries (switch: subsidiariesRing). First the plain page, the eight logos on white cards, then what lib/subsidiaries turns it into:
-   eight arms with only the marks on them, and after one scroll a ring of them, with one company's name at a time. */
+   eight arms with only the marks on them, and after one scroll a ring of them; every next scroll brings the next company. */
 .ring { background: #f8dfd4; color: var(--ink); }
 .ring-stage { width: min(1121px, 100% - 48px); margin: 0 auto; padding: 200px 0 130px; }
-.ring :is(canvas, .ring-label, .ring-dots, .ring-stop) { display: none; }
+.ring :is(canvas, .ring-label, .ring-dots) { display: none; }
 .ring-title { font-size: clamp(30px, min(3.6vw, 6.4svh), 62px); font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
 .ring-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px; margin-top: 44px; }
 .ring-company { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 210px; padding: 26px; border-radius: 20px; background: #fff; text-align: center; box-shadow: 0 5px 16px rgb(73 16 23 / .2); }
@@ -13,10 +13,10 @@
 .ring-here { margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--c); }
 :lang(ar) .ring-title { letter-spacing: 0; line-height: 1.4; }
 
-/* ---------- The arms: the stage sticks, two scenes ---------- */
+/* ---------- The arms: the stage sticks, first the arms, then a scroll for each company ---------- */
 .moves .ring:not(.is-plain) {
   --side: clamp(24px, 10vw - 52px, 160px);
-  height: calc(100lvh + 110svh);
+  height: calc(100lvh + 530svh); /* 110 for the ring to close, 60 for each next company: lib/subsidiaries/ring.ts */
   .ring-stage { position: sticky; top: 0; width: auto; height: 100lvh; margin: 0; padding: 0; overflow: hidden; background: radial-gradient(60% 60% at 55% 50%, #fff4ee, #f0c4b5); }
   canvas { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100lvh; opacity: 0; transition: opacity .8s; touch-action: pan-y; }
   &.is-ready canvas { opacity: 1; }
@@ -41,10 +41,10 @@
   &.is-open .ring-company.on a { pointer-events: auto; }
   .ring-here { font-size: 14px; }
   .ring-dots { display: flex; gap: 2px; margin: 14px 0 0 -11px; }
-  .ring-dots button { width: 36px; height: 40px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+  .ring-dots > * { width: 36px; height: 40px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
   &.is-open .ring-dots button { pointer-events: auto; }
-  .ring-dots button::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); transition: scale .4s cubic-bezier(.22,1,.36,1); }
-  .ring-dots [aria-pressed=true]::before { scale: 1.7; }
+  .ring-dots > *::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--c); transition: scale .4s cubic-bezier(.22,1,.36,1); }
+  .ring-dots .on::before { scale: 1.7; }
   &:dir(rtl) .ring-words { direction: ltr; }
   &:dir(rtl) .ring-company p { direction: rtl; text-align: left; }
 }
@@ -68,7 +68,7 @@
     .ring-company :is(a, .ring-here) { margin-top: 12px; }
     .ring-company a { padding: 10px 19px; font-size: 13px; }
     .ring-dots { margin: 4px -10px 0; justify-content: space-between; }
-    .ring-dots button { width: 40px; height: 44px; }
+    .ring-dots > * { width: 40px; height: 44px; }
     &:dir(rtl) .ring-words { direction: rtl; }
     &:dir(rtl) .ring-company :is(h2, p) { text-align: right; }
   }
@@ -97,7 +97,7 @@
     .ring-company :is(a, .ring-here) { margin-top: 8px; }
     .ring-company a { padding: 8px 16px; font-size: 12px; }
     .ring-dots { margin-top: 2px; }
-    .ring-dots button { width: 30px; }
+    .ring-dots > * { width: 30px; }
   }
 }
 @media (min-width: 768px) {
