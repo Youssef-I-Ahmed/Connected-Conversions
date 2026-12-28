@@ -17,7 +17,7 @@ export const motion = {
   navStays: ['about', 'subsidiaries', 'why-us', 'careers', 'connect'] as string[], // desktop: on these pages the header stays whole all the way down
   navHide: true, // phones: header leaves on the way down, returns on the way up
   footerReveal: true, // the page lifts off the footer
-  footerWord: true, // Finger Slices on the big footer word
+  footerWord: true, // the big footer word: the letter under the mouse is dressed as the logo; on phones by itself every 8 seconds (lib/logo-letters)
   nameColors: true, // company names in the footer take their own colour
   handCursor: true, // the hand from the emblem as the mouse pointer
   langSwitch: true, // العربية / EN button

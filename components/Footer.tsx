@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { LOGO } from "@/lib/art";
-import { fingerSlices } from "@/lib/finger-slices";
+import { logoLetters } from "@/lib/logo-letters";
 import { motion } from "@/lib/motion-config";
 import { COMPANIES, copy, href, type Lang } from "@/lib/site";
 import { Art } from "./Art";
@@ -25,7 +25,7 @@ export function Footer({ lang }: { lang: Lang }) {
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     addEventListener("resize", fit);
-    const stop = motion.footerWord && !matchMedia("(prefers-reduced-motion: reduce)").matches ? fingerSlices(el) : undefined;
+    const stop = motion.footerWord && !matchMedia("(prefers-reduced-motion: reduce)").matches ? logoLetters(el) : undefined;
     return () => { ro.disconnect(); removeEventListener("resize", fit); stop?.(); };
   }, []);
 
