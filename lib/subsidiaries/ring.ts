@@ -12,7 +12,7 @@ export type Company = { id: string; color: string; ink: string };
 
 const N = 8,
   TURN = Math.PI * 2,
-  RADIUS = 96, // of the ring
+  RADIUS = 122, // of the ring: wide enough for the mark in the middle to have nothing behind it or over it
   SIDE = 2 * RADIUS * Math.tan(Math.PI / N), // each arm lies along one of its eight sides
   RISE = 19, // and climbs over the next
   REACH = 52, // from the wrist to the fingertips
@@ -206,8 +206,8 @@ export async function createRing(
       // large and level with the eye at first, then across the sleeve: there is less of it to see in the ring
       one.print(mix(-52, -35, flat), mix(0.35, 0.172, flat), -side * (Math.PI / 2) * (1 - flat));
       one.middle.visible = one.on > 0.02;
-      one.middle.scale.setScalar(Math.max(0.01, one.on * (tall ? 0.8 : 1)));
-      one.middle.position.y = 8 + Math.sin(s * 1.2) * 2;
+      one.middle.scale.setScalar(Math.max(0.01, one.on * (tall ? 0.86 : 1)));
+      one.middle.position.set(0, 8 + Math.sin(s * 1.2) * 2, 13); // a little towards the visitor: the middle of the opening, as it is seen
       one.middle.rotation.set(-Math.PI / 2 + (tall ? 0.62 : 0.72), 0, (1 - one.on) * 1.6);
       one.middle.children[0].rotation.y = Math.sin(s * 0.6) * 0.22;
     });
@@ -218,7 +218,7 @@ export async function createRing(
       back = tall ? 1 : 1.07 * Math.max(1, 1.62 / eye.aspect), // further off where the picture is narrow
       k = smooth(0.05, 0.9, at);
     above.set(mouse.nowX * 14, high, high * 0.03 + mouse.nowY * 10);
-    if (tall) beside.set(0, 730, 470);
+    if (tall) beside.set(0, 835, 538);
     else beside.set(mouse.nowX * 90, 430 + mouse.nowY * 50, 440).multiplyScalar(back);
     eye.position.lerpVectors(above, beside, k);
     eye.lookAt(look.set(0, tall ? 0 : 4 * at, 0));
