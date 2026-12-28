@@ -5,7 +5,7 @@ import * as T from 'three';
 import { clamp, customerFinger, mix, solid } from '../hero/hand';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
 import { between, CX, CY, road } from '../journey/road';
-import { crowd, FIGURE, NOISE, play } from '../scene';
+import { crowd, FIGURE, NOISE, passHeader, play } from '../scene';
 
 type Triple = [number, number, number];
 
@@ -79,6 +79,7 @@ const PEOPLE = `attribute vec4 seed;uniform sampler2D way;uniform float time,fla
     Null without WebGL. lost: the graphics gave up later on. */
 export function createCity(section: HTMLElement, signal: AbortSignal, lost: () => void) {
   const stage = section.querySelector<HTMLElement>('.city-stage')!,
+    words = section.querySelectorAll<HTMLElement>('.city-stops'),
     canvas = section.querySelector<HTMLCanvasElement>('canvas')!,
     texts = [...section.querySelectorAll<HTMLElement>('.city-stop')],
     upright = matchMedia('(max-width: 900px) and (max-aspect-ratio: 1/1)'); // as in city.css
@@ -339,7 +340,7 @@ export function createCity(section: HTMLElement, signal: AbortSignal, lost: () =
       section.classList.toggle('is-day', step === LAST);
       section.toggleAttribute('data-dark', step !== LAST); // the header takes its colours from this
     }
-    section.classList.toggle('is-leaving', box.bottom < innerHeight * 0.85); // the footer comes: the words must not run under the header
+    passHeader(section, words);
     // the page glides already: this only takes the edge off
     now.at += (aim - now.at) * (first ? 1 : 1 - Math.exp(-Math.min(120, t - last) * 0.0095));
     first = false;

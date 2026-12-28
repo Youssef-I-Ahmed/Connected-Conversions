@@ -24,7 +24,6 @@
   &:dir(rtl) .place-stage::before { background: radial-gradient(24% 26% at 96% 4%, rgb(247 228 221 / .96) 35%, transparent), linear-gradient(90deg, rgb(247 228 221 / .95), rgb(247 228 221 / .86) 38%, transparent 52%); } /* Arabic starts at the inner edge, and has its logo on the right */
   /* the text keeps to the left in both languages, the people to the right */
   .place-stops { position: absolute; z-index: 2; left: var(--side); width: min(34vw, 660px); top: 0; height: 100svh; gap: 0; align-items: center; transition: opacity .3s; }
-  &.is-leaving .place-stops { opacity: 0; }
   .place-stop { grid-area: 1 / 1; padding-top: 5svh; opacity: 0; translate: 0 24px; pointer-events: none; user-select: none; transition: opacity .22s, translate 0s .22s; }
   .place-stop.on { opacity: 1; translate: 0 0; pointer-events: auto; user-select: auto; transition: opacity .6s .4s, translate .9s cubic-bezier(.22,1,.36,1) .4s; }
 }

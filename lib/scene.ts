@@ -1,5 +1,6 @@
 /* What the 3D of a sticky section always needs: when to draw, when to rest, and how to leave nothing behind. */
 import * as T from 'three';
+import { clamp } from './hero/hand';
 
 /** Soft random shapes for shaders: cloud(p) gives 0 to 1. */
 export const NOISE = `
@@ -28,6 +29,19 @@ export function crowd(count: number, start = 5) {
   figures.setAttribute('seed', new T.InstancedBufferAttribute(new Float32Array(count * 4).map(random), 4));
   figures.instanceCount = count;
   return figures;
+}
+
+/** When the footer comes the words go up with the page. They stay, and only fade where they reach the header, so that nothing runs under it. */
+export function passHeader(section: HTMLElement, words: Iterable<HTMLElement>) {
+  const leaving = section.getBoundingClientRect().bottom < innerHeight - 1,
+    header = innerWidth < 1024 ? 76 : 90;
+  for (const el of words) {
+    const text = (el.querySelector('.on') ?? el).getBoundingClientRect(),
+      gone = leaving ? clamp(((header - text.top) / Math.max(1, text.height) - 0.45) / 0.35) : 0, // a last scrap of a sentence goes too
+      line = leaving ? header - el.getBoundingClientRect().top : 0, // where the header ends, counted from the top of the words
+      mask = line > 0 ? `linear-gradient(transparent ${Math.round(line)}px, rgb(0 0 0 / ${(1 - gone).toFixed(2)}) ${Math.round(line + 36)}px)` : '';
+    if (el.style.maskImage !== mask) el.style.maskImage = mask;
+  }
 }
 
 type Play = {

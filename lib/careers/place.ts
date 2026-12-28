@@ -5,7 +5,7 @@ import * as T from 'three';
 import { clamp, mix, smooth } from '../hero/hand';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
 import { between, CX, CY } from '../journey/road';
-import { NOISE, play } from '../scene';
+import { NOISE, passHeader, play } from '../scene';
 
 type Spot = [number, number];
 
@@ -77,6 +77,7 @@ type Person = { first: Spot; then: Spot; end: Spot; late: number; tall: number; 
     Null without WebGL. lost: the graphics gave up later on. */
 export function createPlace(section: HTMLElement, signal: AbortSignal, lost: () => void) {
   const stage = section.querySelector<HTMLElement>('.place-stage')!,
+    words = section.querySelectorAll<HTMLElement>('.place-stops'),
     canvas = section.querySelector<HTMLCanvasElement>('canvas')!,
     texts = [...section.querySelectorAll<HTMLElement>('.place-stop')],
     upright = matchMedia('(max-width: 900px) and (max-aspect-ratio: 1/1)'); // as in place.css
@@ -192,7 +193,7 @@ export function createPlace(section: HTMLElement, signal: AbortSignal, lost: () 
       shown = step;
       texts.forEach((el, i) => el.classList.toggle('on', i === step));
     }
-    section.classList.toggle('is-leaving', box.bottom < innerHeight * 0.85); // the footer comes: the words must not run under the header
+    passHeader(section, words);
     // the page glides already: this only takes the edge off
     at += (aim - at) * (first ? 1 : 1 - Math.exp(-Math.min(120, t - last) * 0.0095));
     first = false;

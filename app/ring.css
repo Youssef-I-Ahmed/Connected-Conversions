@@ -27,7 +27,6 @@
   .ring-words { position: absolute; z-index: 2; left: 0; top: 0; width: calc(var(--side) + min(40vw, 820px)); height: 100svh; padding: 7svh 0 0 var(--side); display: flex; flex-direction: column; justify-content: center; pointer-events: none; opacity: 0; transition: opacity .35s; }
   .ring-words::before { content: ""; position: absolute; z-index: -1; inset: 0 -5vw 0 0; background: linear-gradient(90deg, rgb(247 219 206 / .97) 84%, transparent); }
   &.is-open .ring-words, .ring-words:focus-within { opacity: 1; }
-  &.is-leaving .ring-words { opacity: 0; }
   .ring-label { display: block; font-size: clamp(17px, min(1.5vw, 2.7svh), 25px); font-weight: 700; letter-spacing: -.01em; }
   .ring-list { display: grid; grid-template-columns: 1fr; gap: 0; margin: 10px 0 0; }
   .ring-company { grid-area: 1 / 1; display: block; min-height: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; text-align: start; opacity: 0; visibility: hidden; translate: 0 10px; transition: opacity .15s, visibility 0s .15s, translate 0s .15s; }

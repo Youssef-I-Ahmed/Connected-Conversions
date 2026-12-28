@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { clamp, mix, smooth } from '../hero/hand';
 import { pageTop } from '../hero/stops';
-import { play } from '../scene';
+import { passHeader, play } from '../scene';
 import { arm, shapes, sign, solids, type Mark } from './arm';
 
 /** color: the sleeve. ink: the mark on it. */
@@ -70,6 +70,7 @@ export async function createRing(
   { picked, pick, signal, lost }: { picked: () => number; pick: ((i: number) => void) | null; signal: AbortSignal; lost: () => void },
 ) {
   const stage = section.querySelector<HTMLElement>('.ring-stage')!,
+    texts = section.querySelectorAll<HTMLElement>('.ring-label, .ring-list, .ring-dots'),
     title = section.querySelector<HTMLElement>('.ring-title')!,
     words = section.querySelector<HTMLElement>('.ring-words')!,
     canvas = section.querySelector('canvas')!,
@@ -158,7 +159,7 @@ export async function createRing(
       box = section.getBoundingClientRect();
     if (travel <= 0) return false; // it is just being taken off the page
     section.classList.toggle('is-open', aim > 0.5);
-    section.classList.toggle('is-leaving', box.bottom < innerHeight * 0.85);
+    passHeader(section, texts);
     const d = first ? 1e4 : Math.min(100, t - last),
       ease = (speed: number) => (first ? 1 : 1 - Math.exp(-d * speed)),
       limit = d * 0.00066; // however fast the page goes, the hands take their time

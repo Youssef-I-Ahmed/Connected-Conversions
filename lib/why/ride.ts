@@ -3,7 +3,7 @@
    and the road turns out to be the handshake. Styles: app/why.css. Everything stops with the signal, when the page is left. */
 import * as T from 'three';
 import { clamp, mix } from '../hero/hand';
-import { crowd, FIGURE, NOISE, play } from '../scene';
+import { crowd, FIGURE, NOISE, passHeader, play } from '../scene';
 import { LINE } from './line';
 
 type Part = { v: string; n: string; i: string };
@@ -86,6 +86,7 @@ const PEOPLE = {
     Null without WebGL. lost: the graphics gave up later on. */
 export function createRide(section: HTMLElement, road: Road, signal: AbortSignal, lost: () => void) {
   const stage = section.querySelector<HTMLElement>('.why-stage')!,
+    words = section.querySelectorAll<HTMLElement>('.title, .why-stops'),
     canvas = section.querySelector<HTMLCanvasElement>('canvas')!,
     texts = [...section.querySelectorAll<HTMLElement>('.why-stop')],
     upright = matchMedia('(max-width: 900px) and (max-aspect-ratio: 1/1)'); // as in why.css
@@ -238,7 +239,7 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
       shown = step;
       texts.forEach((el, i) => el.classList.toggle('on', i === step));
     }
-    section.classList.toggle('is-leaving', box.bottom < innerHeight * 0.85); // the footer comes: the words must not run under the header
+    passHeader(section, words);
     // the page glides already: this only takes the edge off
     now.at += (aim - now.at) * (first ? 1 : 1 - Math.exp(-Math.min(120, t - last) * 0.0095));
     first = false;
