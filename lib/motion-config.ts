@@ -1,5 +1,7 @@
 // Every effect has a switch here. Turn one off and the page falls back to the plain Figma layout.
 export const motion = {
+  preloader: true, // the site opens with four fingers of the logo's hand, one for each part that has loaded (lib/fingers)
+  pageFingers: true, // from page to page the four fingers cross the screen with the name of the next page
   heroScroll: true, // Home: the 3D emblem that shakes hands and becomes the building, one scroll at a time (lib/hero)
   servicesJourney: true, // Home and Services: the six services as stops on the logo's road (lib/journey). false: the six cards
   aboutCity: true, // About: a city whose streets turn out to be the logo (lib/about). false: the text and the two cards

@@ -56,6 +56,8 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
     };
   }, [page]);
 
+  useEffect(() => setOpen(false), [page]); // the menu stays while the fingers come over it
+
   useEffect(() => {
     const btn = head.current!.querySelector<HTMLElement>(".burger")!;
     if (motion.menuIcon) return playEvery8(iconMotion(btn), () => btn.offsetWidth > 0 && btn.ariaExpanded !== "true");

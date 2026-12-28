@@ -13,13 +13,16 @@ import "@/app/city.css";
 import "@/app/place.css";
 import "@/app/ring.css";
 import "@/app/footer.css";
+import "@/app/fingers.css";
 import "@/app/cursor.css";
 import "@/app/caps.css";
 
 // Runs before the first paint, so elements that animate in never flash.
 // hero-wait: Home opens in the hero's dark room until components/Hero.tsx has the 3D ready, six seconds at most.
 const wait = motion.heroScroll ? "if(/^\\/(ar\\/?)?$/.test(location.pathname)){c.add('hero-wait');setTimeout(()=>c.contains('hero-on')||c.remove('hero-wait'),6000)}" : "";
-const early = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=document.documentElement.classList;c.add('moves');${wait}}`;
+// The fingers (components/Fingers.tsx) cover the screen from the first paint: in already after a change of language, else as the preloader. Without the rest of the scripts they go after nine seconds.
+const fingers = motion.preloader || motion.pageFingers ? `let f='${motion.preloader ? "load" : ""}';try{f=sessionStorage.getItem('fingers')||f;sessionStorage.removeItem('fingers')}catch{}if(f){c.add('fingers-'+f);setTimeout(()=>c.contains('fingers-move')||c.remove('fingers-load','fingers-held'),9000)}` : "";
+const early = `if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const c=document.documentElement.classList;c.add('moves');${wait}${fingers}}`;
 const flags = Object.entries(motion).filter(([, on]) => on).map(([k]) => `fx-${k}`).join(" ");
 
 export function Shell({ lang, children }: { lang: Lang; children: ReactNode }) {

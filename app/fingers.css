@@ -1,0 +1,20 @@
+/* The preloader and the way from page to page (switches: preloader, pageFingers): four fingers from the logo's hand, across the whole screen.
+   Which of them is on the screen is a class on <html>: see lib/fingers.ts. */
+.fingers { position: fixed; z-index: 100; inset: 0 0 auto; height: 100vh; height: 100lvh; display: none; overflow: hidden; color: var(--ink); direction: ltr; }
+:is(.fingers-load, .fingers-held, .fingers-move) .fingers { display: block; }
+.fingers-load:not(.fingers-move) .fingers { background: #f7e4dd; }
+.fingers-one { --h: 25lvh; position: absolute; left: calc(var(--h) / -2); right: calc(var(--h) / -2); height: calc(var(--h) + 1px); border-radius: var(--h); overflow: hidden; transform: translateX(-101%); will-change: transform; color: #fff; }
+.fingers-held .fingers-one { transform: none; }
+.fingers-in { position: absolute; left: 0; right: 0; height: 100lvh; will-change: transform; }
+.fingers-one:nth-of-type(1) { top: 0; background: #5b1722; }
+.fingers-one:nth-of-type(2) { top: 25lvh; background: #541420; .fingers-in { top: -25lvh; } }
+.fingers-one:nth-of-type(3) { top: 50lvh; background: #4d121b; .fingers-in { top: -50lvh; } }
+.fingers-one:nth-of-type(4) { top: 75lvh; background: #491017; .fingers-in { top: -75lvh; } }
+.fingers-logo { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(62vw, 82svh, 360px); overflow: visible; }
+.fingers-logo path { fill: currentColor; }
+.fingers > .fingers-logo .a1 { fill: #c98f92; }
+.fingers-in .fingers-logo .a1 { fill: #eab3a6; }
+.fingers-word { position: absolute; left: 0; right: 0; top: 37.5%; translate: 0 -50%; text-align: center; font-size: clamp(38px, min(11.5vw, 15svh), 84px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; white-space: nowrap; text-transform: uppercase; }
+/* the logo while the site loads, a name between pages */
+:not(.fingers-load) > body .fingers-logo, .fingers-load .fingers-word, .fingers-move .fingers > .fingers-logo { display: none; }
+@media (prefers-reduced-motion: reduce) { .fingers { display: none !important; } }

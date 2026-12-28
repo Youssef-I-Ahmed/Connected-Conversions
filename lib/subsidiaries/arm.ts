@@ -42,7 +42,7 @@ export function solids({ x, y, p }: Mark): [T.BufferGeometry, number][] {
         while (out.length > 3 && out[0].distanceTo(out[out.length - 1]) < 0.12) out.pop();
         return out;
       },
-      shapes = SVGLoader.createShapes(path).map((one) => {
+      shapes = path.toShapes().map((one) => {
         const { shape, holes } = one.extractPoints(14),
           s = new T.Shape(place(shape));
         s.holes.push(...holes.map((h) => new T.Path(place(h))));

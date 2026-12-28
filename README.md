@@ -22,6 +22,7 @@ npm run art     # only after replacing the .fig: rebuilds lib/art.ts, app/cursor
 | Careers (3D crowd that becomes the logo, scroll) | `components/CareersPlace.tsx`, `lib/careers/`, `app/place.css` |
 | Subsidiaries (3D arms that become one ring, scroll) | `components/SubsidiariesRing.tsx`, `lib/subsidiaries/`, `app/ring.css`, `public/assets/company-marks.json` |
 | Connect (the logo becomes a handshake as the form is filled in) | `components/ConnectShake.tsx`, `lib/connect/`, `app/pages.css`, `public/assets/logo-to-handshake.json` |
+| Preloader, and the way from page to page (four fingers of the logo's hand) | `components/Fingers.tsx`, `lib/fingers.ts`, `app/fingers.css` |
 | UPPERCASE for every word and short phrase | `app/caps.css` |
 | Page styles (desktop, then phones and tablets) | `app/pages.css` |
 | Header and footer, sized by the group's shared standard | `app/header.css`, `app/footer.css` |
