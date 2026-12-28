@@ -7,7 +7,7 @@ import { clamp, customerFinger, mix, room, solid } from '../hero/hand';
 import { between, CX, road } from './road';
 
 const RING = 35.45 - CX, // the middle of its left ring
-  STOPS = [0.045, 0.24, 0.43, 0.6, 0.79, 1], // where on the loop each service is, 0 to 1
+  STOPS = [0.045, 0.24, 0.43, 0.6, 0.79, 0.965], // where on the loop each service is, 0 to 1
   YAW = [0.34, 0.2, -0.1, -0.36, -0.3, -0.12], // how the emblem is turned there
   LAST = STOPS.length - 1,
   DEPTH = 330; // the eye's distance
@@ -92,7 +92,7 @@ export function createJourney(section: HTMLElement, signal: AbortSignal, lost: (
   const on = road(),
     ball = mesh(new T.SphereGeometry(3.6, 40, 28), new T.MeshStandardMaterial({ color: '#fff', emissive: '#ff9a5c', emissiveIntensity: 1.1, roughness: 0.25 })),
     glow = new T.PointLight('#ff9250', 60, 60, 1),
-    torus = new T.TorusGeometry(4.4, 0.55, 14, 48);
+    torus = new T.TorusGeometry(4.2, 0.5, 14, 48);
   all.add(glow);
   const rings = STOPS.map((u) => {
     const material = new T.MeshStandardMaterial({ color: '#e9c4bf', emissive: '#ff9a5c', emissiveIntensity: 0, roughness: 0.3 }),

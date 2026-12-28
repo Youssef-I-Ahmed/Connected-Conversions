@@ -10,7 +10,7 @@ const build = async (el: HTMLElement, signal: AbortSignal, plain: () => void) =>
     fetch("/assets/why-road.json", { signal }).then((r) => r.json() as Promise<Road>),
   ]);
   if (signal.aborted || !createRide(el, road, signal, plain)) return false;
-  pageStops(el, signal, "why", 1.4);
+  pageStops(el, signal, "why", 1.4, 3.2);
   return true;
 };
 

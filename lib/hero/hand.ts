@@ -252,11 +252,13 @@ export function createHand(canvas: HTMLCanvasElement) {
   key.position.set(-0.5, 1, 0.9);
   rim.position.set(1, -0.25, 0.25);
   scene.add(key, rim);
-  const same = {morph: {value: 0}, run: {value: -0.2}, glow: {value: 0}, floor: {value: 0}, mirror: {value: 0}};
+  const same = {morph: {value: 0}, run: {value: -0.2}, glow: {value: 0}, floor: {value: 0}, mirror: {value: 0}},
+    // the other arm comes from behind the band: what would look out on the band's far side is not drawn
+    veil = {veil: {value: 0}, into: {value: new T.Matrix4()}, eyeAt: {value: new T.Vector3()}};
   const lacquer = (color: string, metal: number, rough: number, pale: boolean) => {
     const m = new T.MeshStandardMaterial({color, metalness: metal, roughness: rough});
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, same, {floor_y: same.floor});
+      Object.assign(s.uniforms, same, {floor_y: same.floor}, pale && veil);
       s.vertexShader = s.vertexShader
         .replace(
           '#include <common>',
@@ -283,6 +285,22 @@ export function createHand(canvas: HTMLCanvasElement) {
         float along = vWay.x, lit = smoothstep(run, run - .05, along) * smoothstep(.0, .05, along), head = exp(-pow((along - run) / .035, 2.0)) * smoothstep(.0, .04, run) * step(run, 1.1);
         float line = (1.0 - smoothstep(.0, .5, abs(vWay.y - 1.0))) * ${pale ? '0.0' : '1.0'};
         totalEmissiveRadiance += vec3(1.0, .42, .16) * line * (lit * glow * .95 + head * 3.0);`,
+        );
+      if (!pale) return;
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vIn; uniform mat4 into;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvIn = (into * modelMatrix * vec4(transformed, 1.0)).xyz;');
+      // where the eye's line meets the band's plane, in the logo's own units: past the middle of the ring's top, or of the long slope
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vIn; uniform vec3 eyeAt; uniform float veil;')
+        .replace(
+          '#include <clipping_planes_fragment>',
+          `#include <clipping_planes_fragment>
+        if (veil > .5) {
+          vec2 on = mix(eyeAt, vIn, (-6.0 - eyeAt.z) / (vIn.z - eyeAt.z)).xy;
+          vec2 at = vec2(on.x + ${CX.toFixed(2)}, ${CY.toFixed(2)} - on.y);
+          if ((at.x - 59.9) * .766 - (at.y - 19.7) * .644 > 0.0 || (at.y < 19.7 && distance(at, vec2(35.45, 35.8)) > 29.2)) discard;
+        }`,
         );
     };
     return m;
@@ -423,18 +441,25 @@ export function createHand(canvas: HTMLCanvasElement) {
     const floor = land > 0.001 ? -1e4 : all.position.y - 37.5,
       shade = near < 0.999 && land < 0.001;
     same.floor.value = floor;
+    veil.veil.value = land < 0.001 ? 1 : 0;
+    const show = () => {
+      world.updateMatrixWorld(true);
+      veil.into.value.copy(all.matrixWorld).invert();
+      veil.eyeAt.value.copy(eye.position).applyMatrix4(veil.into.value);
+      gl.render(scene, eye);
+    };
     gl.clear();
     if (shade) {
       world.scale.y = -1;
       world.position.y = 2 * floor;
       same.mirror.value = 1;
-      gl.render(scene, eye);
+      show();
       gl.clearDepth();
       world.scale.y = 1;
       world.position.y = 0;
       same.mirror.value = 0;
     }
-    gl.render(scene, eye);
+    show();
   }
   function stop() {
     scene.traverse((o) => {

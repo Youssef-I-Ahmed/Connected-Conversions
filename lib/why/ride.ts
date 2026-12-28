@@ -2,45 +2,15 @@
    is one reason: what happens to the people as they pass under it is what the words say. At the end the eye goes up,
    and the road turns out to be the handshake. Styles: app/why.css. Everything stops with the signal, when the page is left. */
 import * as T from 'three';
-import { clamp, mix } from '../hero/hand';
+import { clamp } from '../hero/hand';
 import { crowd, FIGURE, NOISE, passHeader, play } from '../scene';
-import { LINE } from './line';
+import { along, bell, createPath, GATES, heading, LAST, POINTS, RISE, risen, smooth, TOP, UP } from './path';
 
 type Part = { v: string; n: string; i: string };
 /** public/assets/why-road.json: the solids of the logo laid down as a road. main is ours, hand is the customer's */
 export type Road = { main: Part[]; hand: Part[] };
 
-const FLOOR = -5,
-  POINTS = 512,
-  GATES = [0.11, 0.25, 0.4, 0.55, 0.7, 0.84], // where on the road each arch stands, 0 to 1
-  BACK = 0.1, // how far before its arch the visitor stops
-  LAST = GATES.length, // the stop after the last arch: the whole logo from above
-  UP = new T.Vector3(0, 0, 1);
-
-/** 0 at a, 1 at b, and soft at both ends */
-const smooth = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-const bell = (x: number) => Math.exp(-x * x);
-
-/** The top of the road, from its far end to the hand. It climbs in the middle, to pass over itself. */
-const TOP = Array.from({ length: POINTS }, (_, i) => {
-  const t = 1 - i / (POINTS - 1),
-    f = t * (LINE.length / 2 - 1),
-    a = Math.min(LINE.length / 2 - 2, Math.floor(f)) * 2,
-    q = f - a / 2;
-  return new T.Vector3(
-    mix(LINE[a], LINE[a + 2], q) - 44.44,
-    21.9 - mix(LINE[a + 1], LINE[a + 3], q),
-    3.4 * bell((t - 0.47) / 0.15) - 2.4 * smooth(0.8, 1, t) - 1.1 * bell(t / 0.16) + 1.85,
-  );
-});
-const along = (s: number, out: T.Vector3) => {
-  const f = clamp(s) * (POINTS - 1),
-    a = Math.min(POINTS - 2, Math.floor(f));
-  return out.copy(TOP[a]).lerp(TOP[a + 1], f - a);
-};
+const FLOOR = -5;
 
 /** Morning all round: a low sun, thin clouds, far hills. The ground is the same light, further down. */
 const SKY = {
@@ -181,21 +151,16 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   bow.lineTo(r, -leg);
   const arch = new T.ExtrudeGeometry(bow, { depth: 1.7, bevelEnabled: true, bevelSize: 0.16, bevelThickness: 0.16, bevelSegments: 4, curveSegments: 56 });
   arch.translate(0, 0, -0.85);
-  const a = new T.Vector3(),
-    b = new T.Vector3(),
-    c = new T.Vector3(),
-    arches = GATES.map((g) => {
+  const arches = GATES.map((g) => {
       const m = new T.Mesh(
         arch,
         new T.MeshPhysicalMaterial({ color: '#dd8272', emissive: '#d04a4c', emissiveIntensity: 0, roughness: 0.3, metalness: 0.2, clearcoat: 0.8, envMapIntensity: 0.8 }),
       );
       m.castShadow = m.receiveShadow = true;
-      along(g, a);
-      along(g + 0.004, b);
-      const ahead = b.clone().sub(a).setZ(0).normalize();
+      const ahead = heading(g);
       m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(UP, ahead), UP, ahead));
-      m.position.copy(a);
-      m.position.z += 1.4;
+      m.position.copy(along(g));
+      m.position.z += RISE;
       scene.add(m);
       return m;
     });
@@ -211,12 +176,10 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   scene.add(people);
 
   let last = 0,
-    shown = -1,
+    shown = -2,
     first = true;
-  const now = { at: 0 },
-    turn = new T.Quaternion(),
-    turned = new T.Quaternion(),
-    m4 = new T.Matrix4();
+  const now = { at: 0 };
+  let path: ReturnType<typeof createPath>;
 
   function size() {
     const W = canvas.clientWidth,
@@ -225,15 +188,21 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
     gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? 2 : 1.6));
     gl.setSize(W, H, false);
     eye.aspect = W / H;
-    eye.fov = upright.matches ? 56 : 42;
+    const tall = upright.matches;
+    eye.fov = tall ? 56 : 42;
     eye.updateProjectionMatrix();
+    // from above: the logo in the lower part of the picture, under the words
+    const v = 2 * Math.tan((eye.fov * Math.PI) / 360),
+      z = Math.max(89 / (tall ? 0.86 : 0.5) / (v * eye.aspect), 44 / (tall ? 0.4 : 0.44) / v);
+    path = createPath(tall, new T.Vector3(0, z * v * (tall ? 0.09 : 0.18), z));
   }
 
   function draw(t: number) {
     const travel = section.offsetHeight - stage.offsetHeight,
       box = section.getBoundingClientRect(),
       aim = clamp(-box.top / travel) * LAST,
-      step = Math.round(aim);
+      // on the way up there is nothing to read: the last line comes with the logo
+      step = aim > LAST - 0.75 && aim < LAST - 0.25 ? -1 : Math.round(aim);
     if (travel <= 0) return false; // it is just being taken off the page
     if (step !== shown) {
       shown = step;
@@ -246,41 +215,24 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
     last = t;
     time.value = t / 1000;
 
-    const tall = upright.matches,
-      at = now.at,
-      i = Math.min(LAST - 2, Math.floor(at)),
-      up = smooth(LAST - 0.9, LAST, at),
-      s = (at < LAST - 1 ? mix(GATES[i], GATES[i + 1], at - i) : GATES[LAST - 1] + 0.09 * (at - LAST + 1)) - BACK;
-    // on the road: a little behind and above the people, looking through the next arch
-    along(s, a);
-    along(s + BACK * 0.62, b);
-    along(s + BACK, c);
-    const ahead = c.clone().sub(a).setZ(0).normalize(),
-      from = a.clone().addScaledVector(ahead, tall ? -6.4 : -5.5);
-    from.z = Math.max(from.z, c.z - 1) + (tall ? 6.4 : 4.9) + Math.sin(t * 0.0012) * 0.1;
-    b.lerp(c, 0.5).setZ(c.z + (tall ? 6.2 : 6.5));
-    turn.setFromRotationMatrix(m4.lookAt(from, b, UP));
-    // from above: the logo in the lower part of the picture, under the words
-    const v = 2 * Math.tan((eye.fov * Math.PI) / 360),
-      z = Math.max(89 / (tall ? 0.86 : 0.5) / (v * eye.aspect), 44 / (tall ? 0.4 : 0.44) / v),
-      y = z * v * (tall ? 0.09 : 0.18);
-    turned.setFromRotationMatrix(m4.lookAt(a.set(0, y, z), b.set(0, y, 0), c.set(0, 1, 0)));
-    eye.position.copy(from).lerp(a, up);
-    eye.position.z += Math.sin(up * Math.PI) * 14;
-    eye.quaternion.copy(turn).slerp(turned, up);
+    if (!path) return false;
+    const at = now.at,
+      up = risen(at);
+    path(at, eye.position, eye.quaternion);
+    eye.position.z += Math.sin(t * 0.0012) * 0.1 * (1 - up);
     sky.position.copy(eye.position);
     fog.near = 50 + up * 800;
-    fog.far = 190 + up * 900;
+    fog.far = 190 + smooth(0, 0.6, up) * 900;
     flat.value = smooth(0.3, 0.8, up);
 
-    const away = 1 - smooth(LAST - 0.9, LAST - 0.25, at); // the customer's hand arrives as the eye goes up
+    const away = 1 - smooth(LAST - 0.75, LAST - 0.2, at); // the customer's hand arrives as the eye goes up
     hand.visible = away < 0.995;
     hand.position.set(away * 44, away * -26, away * 5);
     hand.rotation.z = away * -0.5;
     arches.forEach((m, n) => {
       (m.material as T.MeshPhysicalMaterial).emissiveIntensity = 0.02 + 0.2 * bell((at - n) * 2.2);
       // only the ones just passed and just ahead: the others would stand in the way where the road turns back on itself
-      const there = smooth(1.6, 1.1, n - at) * smooth(1, 0.86, at - n) * (1 - smooth(0.25, 0.7, up));
+      const there = smooth(1.6, 1.1, n - at) * smooth(1, 0.86, at - n) * (1 - smooth(0.2, 0.55, up));
       m.visible = there > 0.01;
       m.scale.set(1, Math.max(0.001, there), 1);
     });
