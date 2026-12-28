@@ -214,14 +214,14 @@ export async function createRing(
 
     eye.fov = tall ? 35 : 32;
     const high = H / unit / 2 / Math.tan((eye.fov * Math.PI) / 360) + 14,
-      back = tall ? 1 : Math.max(1, 1.62 / eye.aspect), // further off where the picture is narrow
+      back = tall ? 1 : 1.07 * Math.max(1, 1.62 / eye.aspect), // further off where the picture is narrow
       k = smooth(0.05, 0.9, at);
     above.set(mouse.nowX * 14, high, high * 0.03 + mouse.nowY * 10);
     if (tall) beside.set(0, 730, 470);
     else beside.set(mouse.nowX * 90, 430 + mouse.nowY * 50, 440).multiplyScalar(back);
     eye.position.lerpVectors(above, beside, k);
     eye.lookAt(look.set(0, tall ? 0 : 4 * at, 0));
-    eye.setViewOffset(W, H, tall ? 0 : -0.2 * at * W, tall ? 0.19 * at * H : -0.03 * at * H, W, H);
+    eye.setViewOffset(W, H, tall ? 0 : -0.23 * at * W, tall ? 0.19 * at * H : -0.03 * at * H, W, H);
     gl.render(scene, eye);
     return Math.abs(aim - at) > 0.0008 || Math.abs(behind) * at > 0.004 || Math.abs((at > 0.99 ? 1 : 0) - list[sel].on) > 0.01;
   }
