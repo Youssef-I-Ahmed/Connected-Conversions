@@ -133,7 +133,11 @@ const caseOf: Make = (b) => {
   const base = new T.Group(); base.position.set(0, Y, 0.02); g.add(base); base.add(box(W, 0.014, D, skin, 0, 0.008, 0, 0.006));
   base.add(box(W, 0.1, 0.014, skin, 0, 0.05, D / 2 - 0.007), box(W, 0.1, 0.014, skin, 0, 0.05, -D / 2 + 0.007), box(0.014, 0.1, D, skin, -W / 2 + 0.007, 0.05, 0), box(0.014, 0.1, D, skin, W / 2 - 0.007, 0.05, 0), box(W - 0.03, 0.01, D - 0.03, felt, 0, 0.02, 0));
   [-0.19, 0.19].forEach((x) => base.add(box(0.05, 0.03, 0.012, brass, x, 0.075, D / 2 + 0.004, 0.004)));
-  base.add(mesh(new T.TorusGeometry(0.055, 0.009, 12, 32, Math.PI).rotateZ(Math.PI), skin, 0, 0.045, D / 2 + 0.01));
+  // the handle: it hangs from two brass plates, in front of the case and clear of the table
+  { const z = D / 2, ends = [-1, 1];
+    base.add(tube([[-0.082, 0.072, z + 0.008], [-0.081, 0.052, z + 0.018], [-0.068, 0.034, z + 0.027], [-0.045, 0.028, z + 0.03], [0, 0.027, z + 0.031], [0.045, 0.028, z + 0.03], [0.068, 0.034, z + 0.027], [0.081, 0.052, z + 0.018], [0.082, 0.072, z + 0.008]], 0.0062, skin, 90));
+    base.add(mesh(new T.CapsuleGeometry(0.0105, 0.078, 8, 20).rotateZ(Math.PI / 2), skin, 0, 0.0275, z + 0.031));
+    ends.forEach((k) => base.add(box(0.03, 0.026, 0.006, brass, k * 0.082, 0.073, z + 0.002, 0.003), mesh(new T.TorusGeometry(0.0085, 0.0026, 10, 24).rotateY(Math.PI / 2), brass, k * 0.082, 0.07, z + 0.008), mesh(new T.CylinderGeometry(0.0112, 0.0112, 0.006, 24).rotateZ(Math.PI / 2), brass, k * 0.046, 0.0275, z + 0.031))); }
   const note = canvas(256, 128, (c) => { c.fillStyle = '#d7e2cf'; c.fillRect(0, 0, 256, 128); c.strokeStyle = '#5b7a5e'; c.lineWidth = 5; c.strokeRect(12, 12, 232, 104); c.beginPath(); c.arc(128, 64, 30, 0, 7); c.stroke(); c.lineWidth = 2; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(26, 28 + i * 10); c.lineTo(80, 28 + i * 10); c.moveTo(176, 28 + i * 10); c.lineTo(230, 28 + i * 10); c.stroke(); } }),
     cash = mat('#ffffff', { map: note, rough: 0.9 }), band = mat(b.color, { rough: 0.8 });
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const h = i === 3 && j === 3 ? 0.035 : 0.062; base.add(box(0.134, h, 0.084, cash, -0.215 + i * 0.1435, 0.026 + h / 2, -0.145 + j * 0.0965, 0.002), box(0.026, h + 0.002, 0.0855, band, -0.215 + i * 0.1435, 0.026 + h / 2, -0.145 + j * 0.0965, 0.002)); }
