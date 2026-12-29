@@ -5,7 +5,7 @@ import { clamp, mix } from '../../hero/hand';
 
 /** what hand.json holds: points, bones and weights, as base64 */
 export type HandData = { hand: number; p: string; i: string; j: string; w: string; a: string; bones: number[][] };
-/** degrees. f: index to little finger, each knuckle, middle, tip, to the side. t: thumb across the palm, away from it, bend. w: wrist up, turned, to the side. */
+/** degrees. f: index to little finger, each knuckle, middle, tip, to the side. t: the three thumb joints: the first turns every way (x, y, z), then two bends. w: wrist up, turned, to the side. */
 export type Pose = { f: number[][]; t: number[]; w: number[] };
 const D = Math.PI / 180, SKIN = { base: '#e6b695', deep: '#b8553f', nail: '#eec0ae' };
 const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
@@ -48,7 +48,7 @@ function cloth(from: number, long: number, w: [number, number], h: [number, numb
   return g;
 }
 const smoothEdge = (d: number) => clamp((d - 3) / 22) ** 1.3;
-const SW: [number, number] = [15.6, 22], SH: [number, number] = [12.6, 17], S0 = -13, SL = 520;
+const SW: [number, number] = [15.6, 22], SH: [number, number] = [12.6, 17], S0 = -10, SL = 520;
 
 
 const NOISE = `
@@ -138,14 +138,14 @@ export function hand(H: HandData, color: string, unit: number) {
   const skeleton = new T.Skeleton(bones);
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
   mesh.bind(skeleton, new T.Matrix4()); group.add(mesh);
-  group.add(solid(cloth(S0, SL, SW, SH, 0.36, 90), fabric(color)), solid(cloth(-5.5, 30, [12.4, 13.2], [9.9, 10.6], 0.08, 10), fabric('#ffffff')));
+  group.add(solid(cloth(S0, SL, SW, SH, 0.36, 90), fabric(color)), solid(cloth(-2.5, 33, [12.4, 13.2], [9.9, 10.6], 0.08, 10), fabric('#ffffff')));
   const button = new T.CylinderGeometry(1.55, 1.55, 0.9, 20);
   [0, 1, 2].forEach((i) => { const b = solid(button, new T.MeshStandardMaterial({ color: pale(color, 0.72), roughness: 0.35 })); b.position.set(S0 - 5 - i * 4.4, -4.5, 15.6 + i * 0.25); b.rotation.x = Math.PI / 2 + 0.3; group.add(b); });
   return {
     group,
     pose(p: Pose) {
       p.f.forEach(([a, b, c, side], k) => { const i = 6 + k * 3; turn(i, 0, side, -a); turn(i + 1, 0, 0, -b); turn(i + 2, 0, 0, -c); });
-      turn(3, p.t[0] * 0.9, -p.t[0] * 0.55, -p.t[1] * 0.5); turn(4, 0, 0, -p.t[1] * 0.55 - p.t[2] * 0.3); turn(5, 0, 0, -p.t[2]);
+      turn(3, p.t[0], p.t[1], p.t[2]); turn(4, 0, 0, -p.t[3]); turn(5, 0, 0, -p.t[4]);
       turn(2, p.w[1], p.w[2], p.w[0]); bones[2].scale.setScalar(1.16);
     },
   };

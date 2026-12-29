@@ -2,7 +2,7 @@
 import type { CSSProperties } from "react";
 import type { Copy } from "@/i18n/en";
 import { STORY } from "@/lib/subsidiaries/film/story";
-import { COMPANIES, type Lang } from "@/lib/site";
+import { COMPANIES } from "@/lib/site";
 import { useStage } from "./useStage";
 
 /** the companies in the order of the deal */
@@ -51,7 +51,7 @@ const stage = async (el: HTMLElement, signal: AbortSignal, plain: () => void) =>
 
 /** Subsidiaries as a film: the way to a deal in one office, where every thing belongs to a company. The markup is a plain page with the eight logos;
     lib/subsidiaries/film draws the film. Without 3D, or with reduced motion, the page is all there is. */
-export function SubsidiariesFilm({ t, lang }: { t: Copy["subsidiaries"]; lang: Lang }) {
+export function SubsidiariesFilm({ t }: { t: Copy["subsidiaries"] }) {
   const root = useStage(stage);
   return (
     <section className="ring film" ref={root}>
@@ -60,12 +60,11 @@ export function SubsidiariesFilm({ t, lang }: { t: Copy["subsidiaries"]; lang: L
         <h1 className="ring-title">{t.title}</h1>
         <div className="ring-words">
           <ul className="ring-list">
-            {CAST.map(({ id, name, color, url, beat }, i) => {
+            {CAST.map(({ id, name, color, url }, i) => {
               const [group, own] = name.split(" ");
               return (
                 <li key={id} className={i ? "ring-company" : "ring-company on"} style={{ "--c": inWords(id, color) } as CSSProperties}>
                   <img src={`/assets/companies/${id}.svg`} alt="" loading="lazy" />
-                  <p className="film-beat">{i + 1}. {beat[lang]}</p>
                   <h2 lang="en" dir="ltr">{group} <b>{own}</b></h2>
                   <p>{t.does[id]}</p>
                   {url ? <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${t.visit}: ${name}`}>{t.visit}</a> : id === "conversions" && <span className="ring-here">{t.here}</span>}

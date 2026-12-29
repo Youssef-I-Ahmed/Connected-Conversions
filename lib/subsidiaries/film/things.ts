@@ -14,7 +14,7 @@ export type Thing = {
   /** the small things say themselves how they are seen: what the camera looks at, from where, and how many metres high the picture is there */
   view?: { look: V; from: V; high: number };
   /** the pen, for the hand to hold, and which way it leans */
-  pen?: T.Group; dir?: T.Vector3;
+  pen?: T.Group;
 };
 type Make = (b: Brand) => Thing;
 
@@ -161,14 +161,16 @@ const contract: Make = (b) => {
   const line: T.Vector3[] = []; for (let i = 0; i <= 130; i++) { const q = i / 130, loop = q * Math.PI * 7.2, grow = 0.55 + 0.45 * Math.sin(q * 5); line.push(new T.Vector3(0.026 + q * 0.104 + Math.sin(loop) * 0.011 * grow, 0.0146, 0.19 - Math.abs(Math.cos(loop * 0.5)) * 0.03 * grow + (q > 0.86 ? (q - 0.86) * 0.12 : 0))); }
   const path = new T.CatmullRomCurve3(line), stroke = new T.Mesh(new T.TubeGeometry(path, 420, 0.00105, 6), new T.MeshBasicMaterial({ color: '#1b2a6b' })), total = stroke.geometry.index!.count; stroke.castShadow = false; flat.add(stroke);
   const pen = new T.Group(), body = mat('#491017', { rough: 0.2, clear: 1 });
-  pen.add(spin([[0.0002, 0], [0.0012, 0.004], [0.0042, 0.02], [0.0046, 0.024]], nib), spin([[0.0046, 0.024], [0.0062, 0.032], [0.0078, 0.06], [0.0084, 0.09]], body), spin([[0.0088, 0.09], [0.0088, 0.096]], brass), spin([[0.0084, 0.096], [0.0092, 0.13], [0.0084, 0.19], [0.0062, 0.206], [0, 0.209]], body), box(0.003, 0.06, 0.003, brass, 0, 0.165, 0.0105, 0.0012));
+  const band = (y: number, r: number, high = 0.0035) => spin([[r - 0.002, y], [r, y + 0.0006], [r, y + high - 0.0006], [r - 0.002, y + high]], brass);
+  pen.add(spin([[0.0002, 0], [0.0012, 0.004], [0.0042, 0.02], [0.0046, 0.024]], nib), band(0.0235, 0.0056), spin([[0.0046, 0.024], [0.0062, 0.032], [0.0078, 0.06], [0.0084, 0.09], [0.009, 0.13], [0.0084, 0.19], [0.0074, 0.2]], body),
+    band(0.092, 0.0092), band(0.122, 0.0097), band(0.128, 0.0097, 0.002), spin([[0.0076, 0.198], [0.0078, 0.204], [0.0058, 0.21], [0, 0.212]], brass), box(0.0036, 0.056, 0.0022, brass, 0, 0.172, 0.0122, 0.001), box(0.0036, 0.004, 0.006, brass, 0, 0.198, 0.0098, 0.001), spin([[0, -0.0028], [0.002, -0.002], [0.0028, 0], [0.002, 0.002], [0, 0.0028]], brass, 0, 0.146, 0.0118));
   pen.scale.setScalar(1.45); flat.add(pen);
   const seal = new T.Group(); [0.036, 0.029].forEach((r) => seal.add(new T.Mesh(new T.RingGeometry(r - 0.0022, r, 64), new T.MeshBasicMaterial({ color: b.color })))); const sm = mark(b, 0.043, { deep: 0.02 }); seal.add(sm); seal.rotation.set(-Math.PI / 2, 0, 0.22); seal.position.set(-0.095, 0.0144, 0.165); flat.add(seal);
   const ink2 = spin([[0, 0], [0.035, 0], [0.035, 0.04], [0.02, 0.05], [0.02, 0.06], [0, 0.06]], mat('#1b1f3b', { rough: 0.15, clear: 1 }), 0.55, Y, -0.1); g.add(ink2);
   const cup = WHITE(); g.add(spin([[0, 0], [0.07, 0.004], [0.075, 0.01], [0, 0.008]], cup, -0.58, Y, 0.12), spin([[0, 0.01], [0.022, 0.01], [0.042, 0.06], [0.039, 0.06], [0.02, 0.016], [0, 0.016]], mat('#fbf6f1', { side: T.DoubleSide }), -0.58, Y, 0.12), rod(0.036, 0.036, 0.002, mat('#3a1c10', { rough: 0.15 }), -0.58, Y + 0.05, 0.12));
-  const tip = new T.Vector3(), rest = new T.Vector3(), up = new T.Vector3(0, 1, 0), dir = new T.Vector3();
+  const tip = new T.Vector3(), rest = new T.Vector3();
   let done = 0, last = 0;
-  return { group: g, pen, dir, move: (o, t) => {
+  return { group: g, pen, move: (o, t) => {
     const d = Math.min(0.06, Math.max(0, t - last)); last = t;
     done = o > 0.9 ? Math.min(1.5, done + d / 2.6) : Math.max(0, done - d * 2); // it signs in its own time
     const p = clamp(done), way = smooth(0, 0.12, done) * (1 - smooth(1.04, 1.3, done));
@@ -176,7 +178,6 @@ const contract: Make = (b) => {
     path.getPointAt(smooth(0, 1, clamp((p - 0.12) / 0.88)), tip);
     rest.set(0.045, 0.02, 0.05).add(tip);
     pen.position.lerpVectors(rest, tip, way);
-    dir.set(0.45 + Math.sin(t * 9) * 0.02, 1, 0.42).normalize(); pen.quaternion.setFromUnitVectors(up, dir);
     const s = smooth(1.22, 1.34, done); seal.visible = s > 0; seal.scale.setScalar(mix(2.4, 1, s)); (seal.children as T.Object3D[]).forEach((x) => { x.visible = s > 0.15; });
   } };
 };

@@ -87,9 +87,13 @@ function room(scene: T.Scene) {
   { const n = 170, m = new T.InstancedMesh(new T.CircleGeometry(0.11, 10), new T.MeshBasicMaterial(), n), q = new T.Matrix4(), at = (_: number) => { const a = (r() - 0.5) * 2.7; return q.makeRotationY(-a).setPosition(Math.sin(a) * 36, -6 + r() ** 1.6 * 10, -Math.cos(a) * 36); }, c = new T.Color(), tones = ['#ffb35c', '#ffd9a0', '#ff7d4a', '#fff0d8', '#8fb4ff']; for (let i = 0; i < n; i++) { m.setMatrixAt(i, at(i)); m.setColorAt(i, c.set(tones[Math.floor(r() * 5)]).multiplyScalar(light.dots * (0.5 + r()))); } m.computeBoundingSphere(); scene.add(m); }
 }
 
-/** how a hand holds a pen */
-const WRITE: Pose = { f: [[36, 42, 14, 11], [50, 58, 28, 3], [66, 76, 42, 0], [70, 80, 44, 0]], t: [30, 30, 16], w: [14, 0, 0] };
+/** How a hand holds a pen: the thumb and the index finger press it from two sides, the middle finger carries it, the other two lie on the paper.
+    x: along the fingers. y: the back of the hand. at: the hand from the point of the pen, in millimetres of the hand. pen: the way the pen stands.
+    These belong together: they were worked out so that the skin touches the pen and does not go through it. */
+const WRITE: Pose & Record<'x' | 'y' | 'at' | 'pen', V> = { f: [[23.3, 64.3, 15.1, -10], [54.3, 33.2, 13.5, 6.8], [57.8, 85.2, 38, 5.6], [70.6, 85.6, 38.4, 1.3]], t: [-65.1, -26, -47.5, -12, -12], w: [16.8, -3.3, -5.9],
+  x: [-0.8512, -0.0119, -0.5247], y: [0.3725, 0.6905, -0.62], at: [41.42, 16.05, 14.73], pen: [0.245, 0.9693, -0.0211] };
 
+const UP = new T.Vector3(0, 1, 0), FRONT = new T.Vector3(0, 0, 1);
 const MOVES: Kind[] = ['cradle', 'contract'];
 export async function createFilm(section: HTMLElement, { companies, picked, pick, signal, lost }: Options) {
   const [drawings, shape] = await Promise.all(['/assets/company-marks.json', '/assets/film/hand.json'].map(async (file) => { const answer = await fetch(file, { signal }); if (!answer.ok) throw new Error(file); return answer.json(); })) as [Record<string, Mark>, HandData];
@@ -108,10 +112,10 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
     else shots.set(kind, SHOT[kind]!);
     return { ...x, kind, on: 0 };
   });
-  // the hand, and how it lies round the pen: X along the fingers, Y the back of it, pinch the point between thumb and finger
-  const at_ = things.findIndex((x) => x.pen), signing = things[at_], UNIT = 0.0037, writer = hand(shape, companies[at_].color, 0.0012), X = new T.Vector3(-0.62, -0.3, -0.72).normalize(), Y = new T.Vector3(0.72, 0.6, -0.1), pinch = new T.Vector3(43, -19, -6).multiplyScalar(UNIT), way = new T.Quaternion();
-  Y.addScaledVector(X, -X.dot(Y)).normalize(); way.setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, X.clone().cross(Y))); pinch.applyQuaternion(way).sub(new T.Vector3(-0.02, 0.004, 0.014));
-  writer.group.scale.setScalar(UNIT); writer.group.quaternion.copy(way); writer.pose(WRITE); signing.pen!.parent!.add(writer.group); signing.pen!.scale.setScalar(0.88);
+  // the hand, and how it lies round the pen
+  const at_ = things.findIndex((x) => x.pen), signing = things[at_], UNIT = 0.0037, writer = hand(shape, companies[at_].color, 0.0012), X = new T.Vector3(...WRITE.x), Y = new T.Vector3(...WRITE.y), from_ = new T.Vector3(...WRITE.at).multiplyScalar(UNIT), way = new T.Quaternion(), stand = new T.Quaternion().setFromUnitVectors(UP, new T.Vector3(...WRITE.pen).normalize()), sway = new T.Quaternion();
+  Y.addScaledVector(X, -X.dot(Y)).normalize(); way.setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, X.clone().cross(Y)));
+  writer.group.scale.setScalar(UNIT); writer.pose(WRITE); signing.pen!.parent!.add(writer.group); signing.pen!.scale.setScalar(0.88);
 
   /* light: the low sun through the glass, the sky, and one lamp that is moved from shot to shot, as on a set */
   const sun = new T.DirectionalLight(light.sun, light.power), sky = new T.DirectionalLight(light.cool, light.fill), key = new T.SpotLight(light.key, 1, 0, 0.42, 0.9, 2);
@@ -141,7 +145,7 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
   const shot = (i: number) => (i < 0 ? SHOT.open! : shots.get(companies[i].kind)!), state = (i: number) => { const s = shot(i), d = Math.hypot(...s.eye.map((v, k) => v - s.at[k])); return [...s.eye, ...aim_(s.eye, s.at), 2 * d * Math.tan((s.lens * Math.PI) / 360), 1 / d, i < 0 ? 0 : 1, s.soft ?? 1]; };
   const lampOf = (i: number) => { const s = shot(i); return [...s.at.map((v, k) => v + s.key[k]), s.dim ?? 1]; };
   let W = 1, H = 1, last = 0, first = true, on = -2, now: number[] = [], speed: number[] = [], from: number[] = [], v0: number[] = [], to: number[] = [], lamp0: number[] = [], lamp: number[] = [], lamp1: number[] = [], t0 = 0, long = 1, rise = 0, slow = 0, seen = 0, lastAim = 0, inside = false;
-  const p = new T.Vector3(), l = new T.Vector3(), side = new T.Vector3(), UP = new T.Vector3(0, 1, 0);
+  const p = new T.Vector3(), l = new T.Vector3(), side = new T.Vector3();
   const path = (a: number, v: number, b: number, q: number, T_: number) => { const x = clamp(q), d = b - a, m = v * T_; return a + m * x + (10 * d - 6 * m) * x ** 3 + (-15 * d + 8 * m) * x ** 4 + (6 * d - 3 * m) * x ** 5; };
   const depart = (i: number, s: number, jump: boolean) => {
     to = state(i); lamp1 = lampOf(i); on = i; t0 = s;
@@ -174,7 +178,8 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
       things.forEach((x, i) => { const near = i === on; x.on += clamp((near && q > (x.kind === 'contract' ? 0.7 : 0.55) ? 1 : 0) - x.on, -dt * 0.9, dt * 0.5);
         if (x.kind === 'contract') x.move(x.on, s); else if (x.kind === 'screen' || x.view) x.move(1, s); });
       // the hand goes with the pen
-      { const pen = signing.pen!, enter = smooth(0, 0.62, signing.on); writer.group.visible = pen.visible = enter > 0.001; pen.position.addScaledVector(X, -0.75 * (1 - enter)); writer.group.position.copy(pen.position).addScaledVector(signing.dir!, 0.034).sub(pinch); }
+      { const pen = signing.pen!, enter = smooth(0, 0.62, signing.on); writer.group.visible = pen.visible = enter > 0.001; pen.position.addScaledVector(X, -0.75 * (1 - enter));
+        sway.setFromAxisAngle(FRONT, Math.sin(s * 9) * 0.012 * enter); pen.quaternion.multiplyQuaternions(sway, stand); writer.group.quaternion.multiplyQuaternions(sway, way); writer.group.position.copy(from_).applyQuaternion(sway).add(pen.position); }
       if (first) sun.shadow.needsUpdate = true;
 
       p.set(now[0], now[1], now[2]);

@@ -70,7 +70,7 @@ export function About({ t }: Props) {
 
 // This page is empty in the Figma: built from the group's company logos and the white cards of Why us.
 export function Subsidiaries({ t, lang }: Props) {
-  if (motion.subsidiariesFilm) return <SubsidiariesFilm t={t.subsidiaries} lang={lang} />;
+  if (motion.subsidiariesFilm) return <SubsidiariesFilm t={t.subsidiaries} />;
   if (motion.subsidiariesRing) return <SubsidiariesRing t={t.subsidiaries} />;
   return (
     <section className="page subs">
