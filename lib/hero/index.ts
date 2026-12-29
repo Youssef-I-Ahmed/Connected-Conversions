@@ -16,11 +16,11 @@ export function startHome(track: HTMLElement, stage: HTMLElement, signal: AbortS
   });
 
   const stops = startPaging(sheet, signal);
-  const scene = (y: number, t: number) => ({ y, t, slow: true });
+  const scene = (y: number, t: number, swipe: number) => ({ y, t, slow: true, swipe });
   const blocks = [...sheet.querySelectorAll<HTMLElement>('.home-services .title, .home-services .hand-card, .journey .title, .journey-stop')];
   stops.add(() => [
-    scene(at.shut, 3),
-    scene(at.stop, 2.1),
+    scene(at.shut, 3, 4.6),
+    scene(at.stop, 2.1, 3.2),
     ...(stageStops(sheet.querySelector<HTMLElement>('.journey'), 'journey') ??
       paginate(blocks, sheet).filter((y) => y > at.stop + innerHeight * 0.2)),
   ]);

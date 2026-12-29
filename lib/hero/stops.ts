@@ -4,8 +4,9 @@ import type Lenis from 'lenis';
    straight to the next thing and stops exactly on it.
    Every story says where its things are: add(() => [y, …]) or [{ y, t }], t = seconds.
    slow: a scene to be watched on the way, so it unrolls evenly instead of rushing off.
+   swipe: its seconds when a finger starts it; a little more than t if left out.
    Everything stops with the signal, when the page is left. */
-type Stop = {y: number; t?: number; slow?: boolean};
+type Stop = {y: number; t?: number; slow?: boolean; swipe?: number};
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -84,8 +85,11 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
   // away at once, then a soft landing
   const glide = (t: number) => 1 - (1 - t ** 1.2) ** 3;
   const unroll = (t: number) => 1 - (1 - t ** 1.35) ** 1.8;
+  // for a finger: one even pace from rest to rest, whatever the swipe was
+  const SOFT = 0.22;
+  const even = (t: number): number => (t > 0.5 ? 1 - even(1 - t) : t < SOFT ? (t * t) / (2 * SOFT) / (1 - SOFT) : (t - SOFT / 2) / (1 - SOFT));
   let ends = 0;
-  function go(y: number, seconds?: number, slow?: boolean) {
+  function go(y: number, seconds?: number, slow?: boolean, easing = slow ? unroll : glide) {
     y = Math.round(clamp(y, 0, max()));
     const far = Math.abs(y - scrollY) / innerHeight,
       id = ++trip;
@@ -101,7 +105,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
         if (id === trip) aim = null;
       };
     ends = performance.now() + duration * 1000;
-    lenis.scrollTo(y, {duration, easing: slow ? unroll : glide, force: true, onComplete: done});
+    lenis.scrollTo(y, {duration, easing, force: true, onComplete: done});
     setTimeout(done, duration * 1000 + 400);
   }
   const next = (dir: number, from: number) => {
@@ -115,6 +119,17 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     const all = list(),
       leg = dir > 0 ? to : all[all.findIndex((s) => s.y === to.y) + 1]; // the same passage takes as long both ways
     go(to.y, leg?.t, leg?.slow);
+  }
+
+  /* The seconds that the scenes on the way from a to b take, each for as much of it as is left. 0: no scene there. */
+  function playing(a: number, b: number) {
+    const all = list(),
+      [low, high] = [Math.min(a, b), Math.max(a, b)];
+    return all.reduce((sum, s, i) => {
+      const top = all[i - 1]?.y ?? 0,
+        shared = Math.min(high, s.y) - Math.max(low, top);
+      return s.slow && s.t && shared > 8 ? sum + ((s.swipe ?? s.t * 1.2) * shared) / (s.y - top) : sum;
+    }, 0);
   }
 
   /* ---------- Wheel and trackpad ----------
@@ -199,8 +214,8 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
   );
 
   /* ---------- Finger ----------
-     The page follows the finger all the way; a long passage is geared so that one
-     swipe across the screen covers it. Letting go finishes the move. */
+     The page follows the finger, and letting go finishes the move. A scene does not: a quick swipe would
+     rush through it, so the swipe only starts it and it plays at its own pace. */
   let drag: {
     x: number;
     y: number;
@@ -211,6 +226,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     up: number;
     down: number;
     moved: number;
+    played: boolean; // the swipe has started a scene
   } | null = null;
   addEventListener(
     'touchstart',
@@ -219,7 +235,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
       if (e.touches.length > 1 || shut() || typing() || (window.visualViewport?.scale || 1) > 1.05) return;
       const t = e.touches[0],
         from = aim ?? scrollY;
-      drag = {x: t.clientX, y: t.clientY, from, at: scrollY, way: 0, trail: [], up: from, down: from, moved: 0};
+      drag = {x: t.clientX, y: t.clientY, from, at: scrollY, way: 0, trail: [], up: from, down: from, moved: 0, played: false};
     },
     {passive: true, capture: true, signal},
   );
@@ -248,6 +264,16 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
         dragging = true;
       }
       if (e.cancelable) e.preventDefault();
+      if (drag.played) return;
+      const to = dy > 0 ? drag.down : drag.up,
+        seconds = playing(drag.at, to);
+      if (seconds) {
+        if (Math.abs(dy) < 14) return;
+        drag.played = true;
+        dragging = false;
+        go(to, Math.max(0.8, seconds), true, even);
+        return;
+      }
       drag.trail.push([performance.now(), t.clientY]);
       if (drag.trail.length > 6) drag.trail.shift();
       const room = dy > 0 ? drag.down - drag.at : drag.at - drag.up,
@@ -264,7 +290,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     const d = drag;
     drag = null;
     dragging = false;
-    if (!d?.way) return;
+    if (!d?.way || d.played) return;
     const now = performance.now(),
       t = d.trail.filter((p) => now - p[0] < 110),
       a = t[0],
@@ -272,15 +298,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
       speed = a && b && b[0] > a[0] ? (a[1] - b[1]) / (b[0] - a[0]) : 0;
     const dir = Math.abs(speed) > 0.2 ? Math.sign(speed) : Math.abs(d.moved) > innerHeight * 0.13 ? Math.sign(d.moved) : 0;
     const back = dir && Math.sign(d.moved) !== dir; // swiped one way, then flicked back
-    const to = !dir || back ? d.from : dir > 0 ? d.down : d.up,
-      all = list(),
-      scene = all.find((s) => s.slow && s.y === Math.max(d.from, to));
-    // what the finger has already shown is not played again
-    go(
-      to,
-      scene && to !== d.from ? Math.max(0.6, scene.t! * Math.min(1, Math.abs(to - scrollY) / Math.abs(to - d.from))) : 0,
-      !!scene,
-    );
+    go(!dir || back ? d.from : dir > 0 ? d.down : d.up);
   };
   addEventListener('touchend', release, {passive: true, capture: true, signal});
   addEventListener('touchcancel', release, {passive: true, capture: true, signal});

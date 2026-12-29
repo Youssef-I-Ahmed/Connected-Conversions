@@ -28,6 +28,7 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
     born = performance.now();
   let W = 0,
     H = 0,
+    phone = false,
     seen = 0, // the part of H that a phone's browser bars leave to see
     raf = 0,
     call = 0,
@@ -45,6 +46,7 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
       s = Math.max(w / shape, h),
       small = W < 768 || tall;
     seen = Math.min(H, innerHeight);
+    phone = small;
     const part = small ? seen / H : 1;
     const [px, py] = getComputedStyle(img)
       .objectPosition.split(' ')
@@ -95,7 +97,7 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
     const words = lost
       ? 1
       : p < 1
-        ? Math.max(1 - smooth(0.02, 0.14, p), smooth(0.8, 0.97, p))
+        ? Math.max(1 - smooth(0.02, 0.14, p), phone ? smooth(0.88, 1, p) : smooth(0.8, 0.97, p))
         : Math.max(1 - smooth(1.02, 1.2, p), smooth(1.8, 1.98, p));
     copy.style.opacity = words > 0.999 ? '' : words.toFixed(3);
     copy.style.visibility = words < 0.01 ? 'hidden' : '';
@@ -123,7 +125,8 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
     hand!.draw({
       come: smooth(0.03, 0.4, a),
       shut,
-      near: smooth(0.02, 0.3, a) * (1 - smooth(0.56, 0.9, a)),
+      // the way in and out is longer on phones: there it fills the screen, and a fast one feels like a lunge
+      near: phone ? smooth(0, 0.42, a) * (1 - smooth(0.52, 0.98, a)) : smooth(0.02, 0.3, a) * (1 - smooth(0.56, 0.9, a)),
       run: a < 0.55 ? -0.2 : ((a - 0.55) / 0.43) * 1.25,
       glow: smooth(0.55, 0.62, a),
       land: smooth(0.02, 0.6, b),
