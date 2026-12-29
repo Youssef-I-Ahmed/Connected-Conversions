@@ -22,7 +22,7 @@
   .lang-desk { position: absolute; inset-inline-end: calc(40 * var(--hu)); top: calc(43.5 * var(--hu)); padding: calc(10 * var(--hu)) calc(16 * var(--hu)); font-size: calc(12 * var(--hu)); background: rgb(255 255 255 / .35); -webkit-backdrop-filter: blur(35px); backdrop-filter: blur(35px); transition: scale .3s cubic-bezier(.34,1.56,.64,1); }
   .site:not(.page-home) .lang-desk { background: rgb(0 0 0 / .05); }
   .lang-desk:hover { scale: 1.1; }
-  .burger, .lang-menu { display: none; }
+  .burger, .lang-menu, .lang-mini { display: none; }
 }
 
 /* touch screens: the pill is easier to hit */
@@ -41,18 +41,18 @@
   .header[data-away] { transform: translateY(-105%); }
   .header .home-link { z-index: 2; inset-inline-start: calc(20 * var(--hm)); top: calc(28 * var(--hm)); width: calc(64 * var(--hm)); }
   .header .home-link { transition: opacity .3s, visibility .3s; }
-  .header[data-moved]:not([data-menu]) .home-link { opacity: 0; visibility: hidden; }
-  .header[data-menu] .logo { color: var(--ink); }
+  .header[data-moved]:not([data-menu]:not(.mini)) .home-link { opacity: 0; visibility: hidden; }
+  .header[data-menu]:not(.mini) .logo { color: var(--ink); }
   .burger { position: absolute; z-index: 2; inset-inline-end: calc(20 * var(--hm)); top: calc(22 * var(--hm)); display: grid; place-content: center; gap: calc(5 * var(--hm)); width: calc(44 * var(--hm)); height: calc(44 * var(--hm)); padding: 0; border: 1px solid rgb(73 16 23 / .12); border-radius: 50%; background: rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
   .burger span { display: block; width: calc(20 * var(--hm)); height: 2px; border-radius: 2px; background: var(--ink); transition: transform .3s, opacity .3s; }
   [data-menu] .burger span:nth-child(1) { transform: translateY(calc(5 * var(--hm) + 2px)) rotate(45deg); }
   [data-menu] .burger span:nth-child(2) { opacity: 0; }
   [data-menu] .burger span:nth-child(3) { transform: translateY(calc(-5 * var(--hm) - 2px)) rotate(-45deg); }
-  .header nav { position: absolute; z-index: 1; inset: 0 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: calc(110 * var(--hm)) calc(28 * var(--hm)) calc(40 * var(--hm)); overflow-y: auto; overscroll-behavior: contain; background: var(--paper); opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
-  .header nav.open { opacity: 1; visibility: visible; }
-  .header nav a:not(.lang) { flex: none; padding: calc(14 * var(--hm)) 0; border-bottom: 1px solid rgb(73 16 23 / .35); font-size: calc(22 * var(--hm)); font-weight: 800; line-height: 1.21; letter-spacing: -.01em; text-transform: uppercase; color: #1f0b0e; opacity: 0; translate: 0 calc(12 * var(--hm)); transition: opacity .4s, translate .4s; transition-delay: calc(var(--i, 0) * 45ms); }
-  .header nav.open a:not(.lang) { opacity: 1; translate: 0 0; }
-  .header nav a[aria-current] { color: #a0525c; }
+  .header:not(.mini) nav { position: absolute; z-index: 1; inset: 0 0 auto; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: calc(110 * var(--hm)) calc(28 * var(--hm)) calc(40 * var(--hm)); overflow-y: auto; overscroll-behavior: contain; background: var(--paper); opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s; }
+  .header:not(.mini) nav.open { opacity: 1; visibility: visible; }
+  .header:not(.mini) nav a:not(.lang) { flex: none; padding: calc(14 * var(--hm)) 0; border-bottom: 1px solid rgb(73 16 23 / .35); font-size: calc(22 * var(--hm)); font-weight: 800; line-height: 1.21; letter-spacing: -.01em; text-transform: uppercase; color: #1f0b0e; opacity: 0; translate: 0 calc(12 * var(--hm)); transition: opacity .4s, translate .4s; transition-delay: calc(var(--i, 0) * 45ms); }
+  .header:not(.mini) nav.open a:not(.lang) { opacity: 1; translate: 0 0; }
+  .header:not(.mini) nav a[aria-current] { color: #a0525c; }
   .lang-menu { align-self: flex-start; margin-top: auto; padding: calc(10 * var(--hm)) calc(20 * var(--hm)); font-size: calc(15 * var(--hm)); background: var(--ink); color: #fff; }
   .lang-desk { display: none; }
   html:has(.header[data-menu]) { overflow: hidden; }
@@ -116,3 +116,18 @@
   .header .burger .lines .m { animation: finger-tap 1.2s cubic-bezier(.45,0,.3,1) calc(var(--p) * .13s) infinite paused; }
   @media (prefers-reduced-motion: reduce) { .header .burger .lines .m { animation: none; } .header .burger.has-icon > i, .header .burger.has-icon > span { transition: none; } }
 }
+
+/* ===== Phones: the small menu (switch: smallMenu). A card under the round button, the language beside the button; the page stays in view.
+   The same on every site, from Connected Flow and Connected Identity: docs/SITE-STANDARDS.md in connectedgroup-web, section 4. ===== */
+@media (max-width: 767px) {
+  .header.mini nav { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; position: absolute; z-index: 1; inset: auto; top: calc(66 * var(--hm) + 8px); inset-inline-end: calc(20 * var(--hm)); width: auto; min-width: 196px; height: auto; max-height: calc(100vh - 66 * var(--hm) - 28px); max-height: calc(100dvh - 66 * var(--hm) - 28px); margin: 0; padding: 12px; overflow-y: auto; overscroll-behavior: contain; border: 0; border-radius: 30px; background: #360a10; color: #fff; box-shadow: 0 0 0 1px rgb(246 233 234 / .32); -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; transform: none; clip-path: inset(0 0 100% 0 round 30px); visibility: hidden; transition: clip-path .45s cubic-bezier(.5,0,.2,1), visibility 0s .45s; }
+  .header.mini nav.open { clip-path: inset(-1px round 30px); visibility: visible; transition: clip-path .6s cubic-bezier(.22,1,.36,1), visibility 0s; }
+  .header.mini nav a { flex: none; display: flex; align-items: center; height: auto; min-height: 46px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: none; color: #fff; font-size: 15px; font-weight: 400; line-height: 1.2; letter-spacing: normal; text-transform: uppercase; text-decoration: none; white-space: nowrap; scale: none; opacity: 0; translate: 0 -46px; transition: translate .4s cubic-bezier(.22,1,.36,1), opacity .2s; }
+  .header.mini nav.open a { opacity: 1; translate: 0 0; transition: translate .55s cubic-bezier(.22,1,.36,1) calc(var(--i, 0) * 30ms), opacity .3s calc(var(--i, 0) * 30ms); }
+  .header.mini nav a[aria-current] { background: rgb(214 128 140 / .36); color: #fff; }
+  .header.mini nav a:active { background: rgb(255 255 255 / .14); }
+  .header.mini nav a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+  .header.mini .lang-mini { display: flex; position: absolute; z-index: 2; inset: auto; top: calc(22 * var(--hm)); inset-inline-end: calc(64 * var(--hm) + 8px); align-items: center; justify-content: center; height: calc(44 * var(--hm)); padding: 0 20px; border: 0; border-radius: 999px; background: #360a10; color: #fff; box-shadow: 0 0 0 1px rgb(246 233 234 / .32); -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; opacity: 0; visibility: hidden; scale: .4; transition: scale .35s cubic-bezier(.22,1,.36,1), opacity .2s, visibility 0s .35s; }
+  .header.mini[data-menu] .lang-mini { opacity: 1; visibility: visible; scale: 1; transition: scale .5s cubic-bezier(.22,1,.36,1), opacity .3s, visibility 0s; }
+}
+@media (prefers-reduced-motion: reduce) { .header.mini nav, .header.mini nav a, .header.mini .lang-mini { transition: none !important; } }
