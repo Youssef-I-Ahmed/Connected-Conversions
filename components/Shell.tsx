@@ -12,6 +12,7 @@ import "@/app/why.css";
 import "@/app/city.css";
 import "@/app/place.css";
 import "@/app/ring.css";
+import "@/app/film.css";
 import "@/app/footer.css";
 import "@/app/fingers.css";
 import "@/app/cursor.css";

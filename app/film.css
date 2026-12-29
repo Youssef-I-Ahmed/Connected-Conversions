@@ -1,0 +1,20 @@
+/* Subsidiaries as a film (switch: subsidiariesFilm): what differs from the ring, app/ring.css, from which it has the way down, the words and the dots.
+   The picture fills the page, so the words are white and lie on a soft shade. */
+.film .film-beat { display: none; }
+.moves .ring.film:not(.is-plain) {
+  .ring-stage { background: #17100f; }
+  :is(.ring-title, h2, p, .ring-here) { color: #fff; }
+  .ring-title { text-shadow: 0 2px 24px rgb(16 8 8 / .55); }
+  .ring-words { padding-top: 0; }
+  .ring-words::before { background: linear-gradient(90deg, rgb(16 8 8 / .74), rgb(16 8 8 / .5) 55%, transparent); }
+  .ring-list { transition: opacity .6s; }
+  &.is-moving .ring-list { opacity: 0; transition: opacity .25s; } /* the words wait until the camera is nearly there */
+  .ring-company .film-beat { display: block; margin: 0 0 .5em; font-size: clamp(17px, min(1.5vw, 2.7svh), 25px); font-weight: 700; }
+  .ring-company a { background: #fff; color: var(--c); }
+  .ring-dots > *::before { box-shadow: 0 0 0 2px rgb(255 255 255 / .75); }
+}
+@media (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  .moves .ring.film:not(.is-plain) .ring-words::before { background: linear-gradient(transparent, rgb(16 8 8 / .8) 45%); }
+}
+/* the logo of the site over the dark room */
+.page-subsidiaries:has(.film.is-ready) .header .logo { color: #fff; }

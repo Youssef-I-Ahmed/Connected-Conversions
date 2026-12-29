@@ -7,6 +7,7 @@ export const motion = {
   aboutCity: true, // About: a city whose streets turn out to be the logo (lib/about). false: the text and the two cards
   whyRide: true, // Why us: a ride along the logo laid down as a road, one reason at each arch (lib/why). false: the white cards
   careersPlace: true, // Careers: a crowd that becomes the logo, with one place left for you (lib/careers). false: the text
+  subsidiariesFilm: true, // Subsidiaries: the way to a deal as a quiet film in one office, every thing in it a company (lib/subsidiaries/film). false: the ring under this line
   subsidiariesRing: true, // Subsidiaries: eight arms, one for each company, that take hold of each other (lib/subsidiaries). false: the logos on white cards
   ringClicks: true, // there, a company also comes with a click on its dot or its arm, or a swipe to the side. false: with the scroll only
   connectShake: true, // Connect: the logo becomes a handshake as the form is filled in (lib/connect). false: the handshake as a still picture
