@@ -18,8 +18,8 @@ const VERTEX = `attribute vec2 corner;attribute float stroke,copy;uniform sample
   vec4 row(int j){return texelFetch(places,ivec2(int(stroke+.5),j),0);}
   void main(){
     vec4 a=row(0),b=row(1),q=row(2+int(copy+.5));float r1=fract(b.z*7.31+copy*.37),r2=fract(b.w*5.17+copy*.61);vec2 loc=corner-a.xy;
-    // from the grip out to the sleeves
-    float turn=clamp(length(a.xy-vec2(330.,520.))/520.,0.,1.)*.66+r1*.18,j=clamp((at*1.02-turn)/.14,0.,1.);j=j*j*(3.-2.*j);
+    // the arms first, from both sides, and the fingers under the grip last: fingers under the two rings of the logo look like a heart
+    float turn=clamp((a.y-abs(a.x-330.)*.5+120.)/840.,0.,1.)*.66+r1*.1,j=clamp((at*1.02-turn)/.14,0.,1.);j=j*j*(3.-2.*j);
     vec2 h=corner-vec2(318.,430.),n=h/vec2(340.,330.);float up=sin(shake*12.566)*(1.-shake),c=cos(up*.05),s=sin(up*.05);h=mat2(c,s,-s,c)*h;h.y+=up*16.;
     vec3 hands=vec3(h.x,-h.y,70.*max(0.,1.-dot(n,n))+(b.y<.5?26.:b.y>1.5?34.:0.));
     vec2 was=vec2(cos(b.x),sin(b.x)),is=vec2(cos(q.z),sin(q.z));
