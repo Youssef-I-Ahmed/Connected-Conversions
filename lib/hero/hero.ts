@@ -28,6 +28,7 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
     born = performance.now();
   let W = 0,
     H = 0,
+    seen = 0, // the part of H that a phone's browser bars leave to see
     raf = 0,
     call = 0,
     near = 0,
@@ -43,6 +44,8 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
       shape = tall ? TALL.w / TALL.h : ratio,
       s = Math.max(w / shape, h),
       small = W < 768 || tall;
+    seen = Math.min(H, innerHeight);
+    const part = small ? seen / H : 1;
     const [px, py] = getComputedStyle(img)
       .objectPosition.split(' ')
       .map((v) => parseFloat(v) / 100 || 0);
@@ -55,13 +58,13 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
       photo.h = photo.w / ratio;
     }
     const wide = Math.min(0.45, (0.5 * W) / H / 2.06);
-    grip = small ? [W * 0.22, H * 0.72] : [W * 0.47, H * 0.66];
+    grip = small ? [W * 0.22, seen * 0.72] : [W * 0.47, H * 0.66];
     hand.size(
       W,
       H,
       photo,
-      small ? { x: 0.5, y: 0.66, h: (0.86 * W) / H / 2.06 } : { x: 0.675, y: 0.51, h: wide },
-      small ? { x: 0.5, y: 0.56, h: (1.5 * W) / H } : { x: 0.53, y: 0.54, h: 1.35 },
+      small ? { x: 0.5, y: Math.max(0.66 * part, (345 + 0.21 * W) / H), h: (0.86 * W) / H / 2.06 } : { x: 0.675, y: 0.51, h: wide },
+      small ? { x: 0.5, y: 0.56 * part, h: (1.5 * W) / H } : { x: 0.53, y: 0.54, h: 1.35 },
     );
     at.top = pageTop(track);
     at.stop = at.top + track.offsetHeight - H;
@@ -174,7 +177,7 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
     () => {
       clearTimeout(later);
       later = window.setTimeout(() => {
-        if (root.clientWidth === W && hero.offsetHeight === H) return;
+        if (root.clientWidth === W && hero.offsetHeight === H && Math.min(H, innerHeight) === seen) return;
         size();
         wake();
       }, 100);

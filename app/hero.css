@@ -29,12 +29,15 @@
 
 /* upright phones and tablets have a tall photo: the whole building across the screen, the words on the sky above it */
 @media (max-width: 1100px) and (max-aspect-ratio: 1/1) {
-  .hero { height: 100svh; background: #e6edf4; }
-  .hero-img { height: 100%; object-position: 50% 72%; }
+  .hero { height: 100svh; background: linear-gradient(#e6edf4 50%, #6d7079 50%); }
+  /* the building starts at 45% of what the browser's bars leave to see (it is 125vw down in the photo), or under the words; the photo always reaches the bottom */
+  .hero-img { top: min(0px, max(max(45dvh, var(--under, 332px)) - 125vw, 100dvh - 232.6vw)); bottom: auto; height: max(232.6vw, 100dvh); object-position: 50% 50%; }
   .hero::after { content: none; }
+  .hero-copy { top: 88px; }
 }
 @media (min-width: 600px) and (max-width: 1100px) and (max-aspect-ratio: 1/1) {
-  .hero-copy { z-index: 1; inset-inline: 60px; top: 150px; }
+  .hero-copy { z-index: 1; inset-inline: 60px; top: 110px; }
+  .hero { --under: 484px; }
   .hero h1 { font-size: 68px; }
   .hero-sub { margin-top: 16px; font-size: 27px; color: var(--ink); }
   .hero .btn { height: 56px; margin-top: 24px; padding: 0 24px; font-size: 18px; }
@@ -54,6 +57,7 @@
 @media (max-width: 900px), (max-width: 1100px) and (max-aspect-ratio: 1/1) {
   .hero-on .hero-track { height: 300lvh; }
   .hero-on .hero-track .hero, .hero-wait .hero { height: 100lvh; }
+  .hero-room { bottom: auto; height: 100dvh; box-shadow: 0 50vh #170306; }
   .hero-wait .hero::after { content: none; }
   .hero-room, .hero-wait .hero { background: radial-gradient(90% 38% at 50% 64%, rgb(146 34 54 / .8), rgb(146 34 54 / 0) 100%), linear-gradient(#32080f 0%, #491017 66%, #2a060c 80%, #170306 100%); }
 }
