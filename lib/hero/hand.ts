@@ -257,6 +257,7 @@ export function createHand(canvas: HTMLCanvasElement) {
     veil = {veil: {value: 0}, into: {value: new T.Matrix4()}, eyeAt: {value: new T.Vector3()}};
   const lacquer = (color: string, metal: number, rough: number, pale: boolean) => {
     const m = new T.MeshStandardMaterial({color, metalness: metal, roughness: rough});
+    m.customProgramCacheKey = () => (pale ? 'pale' : 'wine'); // the same function for both, but not the same shader
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, same, {floor_y: same.floor}, pale && veil);
       s.vertexShader = s.vertexShader
