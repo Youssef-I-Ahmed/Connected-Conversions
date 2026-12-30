@@ -149,6 +149,15 @@ const caseOf: Make = (b) => {
   return { group: g, move: (o) => { lid.rotation.x = -smooth(0.15, 0.95, o) * 1.86; } };
 };
 
+/** The signature, a made-up one: one line of the pen, drawn as in an SVG path, 350 wide and with its foot at 104. */
+const SIGNATURE = 'M8 104 C30 72 52 22 66 9 C74 3 71 20 70 42 C69 70 70 96 77 101 C84 104 78 84 60 78 C44 73 28 76 32 80 C40 86 72 76 86 70 C95 66 92 97 99 97 C106 97 107 74 113 74 C119 74 116 96 122 96 C129 96 130 77 135 77 C141 77 139 95 146 95 C158 95 160 60 178 38 C190 24 212 24 211 50 C210 78 188 98 176 90 C162 80 176 44 208 44 C228 44 226 76 238 78 C248 80 250 66 260 66 C274 66 262 80 290 76 C312 73 330 64 352 54';
+const signature = (size: number, x: number, z: number) => {
+  const n = SIGNATURE.match(/[\d.]+/g)!.map(Number), at = (i: number) => new T.Vector3(x + n[i] * size, 0.0146, z + (n[i + 1] - 104) * size), way = new T.CurvePath<T.Vector3>();
+  for (let i = 0; i + 7 < n.length; i += 6) way.add(new T.CubicBezierCurve3(at(i), at(i + 2), at(i + 4), at(i + 6)));
+  way.arcLengthDivisions = 1200;
+  return way;
+};
+
 /** the contract, and the pen that signs it */
 const contract: Make = (b) => {
   const g = new T.Group(), Y = 0.75, brass = BRASS(), nib = BRASS();
@@ -162,8 +171,7 @@ const contract: Make = (b) => {
   [0.09, -0.035].forEach((a, i) => { const s = box(PW, 0.002, PH, PAPER(), 0.01 * i, 0.0095 + i * 0.002, 0.004, 0.0009); s.rotation.y = a; flat.add(s); });
   const page = new T.Mesh(new T.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: text, roughness: 0.9 })); page.position.y = 0.0136; page.receiveShadow = true; flat.add(page);
   const m = mark(b, 0.25, { deep: 0.05 }); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.0142, -0.155); flat.add(m);
-  const line: T.Vector3[] = []; for (let i = 0; i <= 130; i++) { const q = i / 130, loop = q * Math.PI * 7.2, grow = 0.55 + 0.45 * Math.sin(q * 5); line.push(new T.Vector3(0.026 + q * 0.104 + Math.sin(loop) * 0.011 * grow, 0.0146, 0.19 - Math.abs(Math.cos(loop * 0.5)) * 0.03 * grow + (q > 0.86 ? (q - 0.86) * 0.12 : 0))); }
-  const path = new T.CatmullRomCurve3(line), stroke = new T.Mesh(new T.TubeGeometry(path, 420, 0.00105, 6), new T.MeshBasicMaterial({ color: '#1b2a6b' })), total = stroke.geometry.index!.count; stroke.castShadow = false; flat.add(stroke);
+  const path = signature(0.0004, 0.004, 0.204), stroke = new T.Mesh(new T.TubeGeometry(path, 1100, 0.0009, 6), new T.MeshBasicMaterial({ color: '#1b2a6b' })), total = stroke.geometry.index!.count; stroke.castShadow = false; flat.add(stroke);
   const pen = new T.Group(), body = mat('#491017', { rough: 0.2, clear: 1 });
   const band = (y: number, r: number, high = 0.0035) => spin([[r - 0.002, y], [r, y + 0.0006], [r, y + high - 0.0006], [r - 0.002, y + high]], brass);
   pen.add(spin([[0.0002, 0], [0.0012, 0.004], [0.0042, 0.02], [0.0046, 0.024]], nib), band(0.0235, 0.0056), spin([[0.0046, 0.024], [0.0062, 0.032], [0.0078, 0.06], [0.0084, 0.09], [0.009, 0.13], [0.0084, 0.19], [0.0074, 0.2]], body),
@@ -176,7 +184,7 @@ const contract: Make = (b) => {
   let done = 0, last = 0;
   return { group: g, pen, move: (o, t) => {
     const d = Math.min(0.06, Math.max(0, t - last)); last = t;
-    done = o > 0.9 ? Math.min(1.5, done + d / 2.6) : Math.max(0, done - d * 2); // it signs in its own time
+    done = o > 0.9 ? Math.min(1.5, done + d / 3.6) : Math.max(0, done - d * 2); // it signs in its own time
     const p = clamp(done), way = smooth(0, 0.12, done) * (1 - smooth(1.04, 1.3, done));
     stroke.geometry.setDrawRange(0, Math.floor((total * smooth(0, 1, clamp((p - 0.12) / 0.88)) * 1) / 36) * 36);
     path.getPointAt(smooth(0, 1, clamp((p - 0.12) / 0.88)), tip);
