@@ -16,6 +16,7 @@ export const motion = {
   navFold: true, // desktop: header folds into one round button past the top (false: it hides and comes back)
   foldMark: 'lines' as 'lines' | 'bars' | 'hand', // what that button shows: 'lines' = a menu icon of the hand, its fingers tapping for as long as it is open (as the waves run on Connected Flow), 'bars' = a menu icon of four stripes drawn from the hand, 'hand' = the hand of the emblem itself
   menuIcon: true, // the phone's menu button shows the same moving icon as the desktop's (it plays every 8s) and turns into the X when open. false = three plain lines
+  smallMenu: true, // the phone menu is a small card that drops out under the round button, with the language beside the button and the page still in view, as on Connected Flow and Connected Identity. false = the menu over the whole screen
   navStays: ['about', 'subsidiaries', 'why-us', 'careers', 'connect'] as string[], // desktop: on these pages the header stays whole all the way down
   navHide: true, // phones: header leaves on the way down, returns on the way up
   footerReveal: true, // the page lifts off the footer

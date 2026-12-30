@@ -66,7 +66,7 @@
 :is(.hero-night, .hero-wait) .hero :is(h1, .hero-sub) { color: #fff; }
 :is(.hero-night, .hero-wait) .hero-sub { opacity: .8; }
 :is(.hero-night, .hero-wait) .hero .btn { background: #fff; color: var(--ink); }
-:is(.hero-night, .hero-wait) .header:not([data-folded], [data-menu]) .logo { color: #fff; }
+:is(.hero-night, .hero-wait) .header:not([data-folded], [data-menu]:not(.mini)) .logo { color: #fff; }
 @media (min-width: 768px) {
   :is(.hero-night, .hero-wait) .header:not([data-folded]) nav { background: rgb(255 255 255 / .1); color: #fff; }
   :is(.hero-night, .hero-wait) .header:not([data-folded]) nav a[aria-current]::before { background: rgb(255 255 255 / .18); }

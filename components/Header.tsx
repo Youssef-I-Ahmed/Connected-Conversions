@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LOGO, TAB } from "@/lib/art";
 import { motion } from "@/lib/motion-config";
-import { BARS, LINES, foldNav, iconMotion, playEvery8 } from "@/lib/nav-fold";
+import { BARS, LINES, foldNav, iconMotion, playEvery8, tapAway } from "@/lib/nav-fold";
 import { copy, href, PAGES, type Lang, type Page } from "@/lib/site";
 import { Art } from "./Art";
 
@@ -64,6 +64,10 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
   }, []);
 
   useEffect(() => {
+    if (motion.smallMenu) return tapAway(() => head.current!.hasAttribute("data-menu"), ".header :is(a, button), .header nav", () => setOpen(false));
+  }, []);
+
+  useEffect(() => {
     if (!open) return;
     const wide = matchMedia("(min-width: 768px)");
     const close = () => setOpen(false);
@@ -78,14 +82,15 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
   const langLink = (cls: string, label: string) => motion.langSwitch && <a className={`lang ${cls}`} href={href(other, page)} lang={other} hrefLang={other}>{label}</a>;
 
   return (
-    <header ref={head} className="header" data-menu={open ? "" : undefined}>
+    <header ref={head} className={motion.smallMenu ? "header mini" : "header"} data-menu={open ? "" : undefined}>
       <Link className="home-link" href={href(lang, "home")} aria-label={t.a11y.home}><Art art={LOGO} className="logo logo-art" /></Link>
       <button className={motion.menuIcon ? "burger has-icon" : "burger"} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="pages" aria-label={open ? t.a11y.closeMenu : t.a11y.openMenu}><span /><span /><span />{motion.menuIcon && <i dangerouslySetInnerHTML={{ __html: LINES }} />}</button>
       <nav id="pages" className={open ? "open" : undefined}>
         {PAGES.map((p, i) => <Link key={p} href={href(lang, p)} style={{ "--i": i } as CSSProperties} aria-current={p === page ? "page" : undefined} onClick={() => setOpen(false)}>{t.nav[p]}</Link>)}
-        {langLink("lang-menu", t.a11y.language)}
+        {!motion.smallMenu && langLink("lang-menu", t.a11y.language)}
       </nav>
       {langLink("lang-desk", lang === "en" ? "العربية" : "EN")}
+      {motion.smallMenu && langLink("lang-mini", t.a11y.language)}
     </header>
   );
 }
