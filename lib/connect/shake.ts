@@ -2,6 +2,7 @@
    its place in the engraved handshake, and when the message is sent the hands shake.
    Styles: .connect in app/pages.css. Everything stops with the signal, when the page is left. */
 import * as T from 'three';
+import { FIELDS, problem, type Field } from '../contact';
 import { clamp, smooth } from '../hero/hand';
 import { play } from '../scene';
 
@@ -11,8 +12,7 @@ type Drawing = { n: number; c: number; v: string; i: string; s: number[][]; t: n
 
 const WIDE = 637, // the drawing, as in handshake.svg
   HIGH = 758,
-  ANGLE = 30, // of the lens
-  FIELDS = ['name', 'phone', 'email', 'company', 'interest', 'message'];
+  ANGLE = 30; // of the lens
 
 const VERTEX = `attribute vec2 corner;attribute float stroke,copy;uniform sampler2D places;uniform float at,time,shake,tap,wave;uniform vec2 words;varying float vA,vPale,vHot;
   vec4 row(int j){return texelFetch(places,ivec2(int(stroke+.5),j),0);}
@@ -61,8 +61,7 @@ function strokes({ n, c, v, i, s, t }: Drawing) {
   return { shape, table };
 }
 
-const isFilled = (name: string, value: string) =>
-  name === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) : name === 'phone' ? value.replace(/\D/g, '').length > 6 : value.trim().length > 1;
+const isFilled = (name: Field, value: string) => value.trim().length > 1 && !problem(name, value);
 
 /** section: holds .connect-art, with the canvas and the details (.connect-info), and the form. Null without WebGL. lost: the graphics gave up later on. */
 export async function createShake(section: HTMLElement, signal: AbortSignal, lost: () => void) {

@@ -28,4 +28,4 @@ npm run art     # only after replacing the .fig: rebuilds lib/art.ts, app/cursor
 | Page styles (desktop, then phones and tablets) | `app/pages.css` |
 | Header and footer, sized by the group's shared standard | `app/header.css`, `app/footer.css` |
 
-The contact form sends through Resend. The variables it needs are in `.env.example`.
+The contact form sends through Resend. The variables it needs are in `.env.example`, the rules of its fields in `lib/contact.ts`.
