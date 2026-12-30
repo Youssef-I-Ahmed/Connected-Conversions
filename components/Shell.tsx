@@ -6,6 +6,7 @@ import { copy, type Lang } from "@/lib/site";
 import "@/app/globals.css";
 import "@/app/header.css";
 import "@/app/pages.css";
+import "@/app/form-alert.css";
 import "@/app/hero.css";
 import "@/app/journey.css";
 import "@/app/why.css";

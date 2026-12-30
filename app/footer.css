@@ -34,7 +34,6 @@
 /* the bold width is reserved, so nothing moves on hover */
 .ft-companies a>span,.ft-companies a::after{grid-area:1/1}
 .ft-companies a::after{content:attr(data-text);font-weight:800;visibility:hidden}
-.ft-companies a.is-lit{color:var(--lit,var(--c));font-weight:800}
 .ft-bar{width:calc(1177*var(--fu));margin:0 auto;padding:calc(18*var(--fu)) 0 calc(22*var(--fu));border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:max(12px,calc(13.5*var(--fu)));line-height:normal;letter-spacing:-.005em;color:rgba(0,0,0,.62)}
 .ft-bar button{flex:none;display:inline-flex;align-items:center;gap:8px;padding:.5em .9em;border:1px solid rgba(0,0,0,.18);border-radius:999px;background:rgba(255,255,255,.6);color:rgba(0,0,0,.75);font-weight:500;line-height:normal;letter-spacing:inherit;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
 .ft-bar button svg{width:15px;height:15px;transition:transform .35s cubic-bezier(.22,1,.36,1)}

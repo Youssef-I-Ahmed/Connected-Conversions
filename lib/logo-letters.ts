@@ -1,7 +1,7 @@
 // The big footer word: the letter under the mouse is dressed as the logo. The dark of the ring comes round it from the right,
 // the pale hand from the lower left, and then its four fingers close. The other letters stay as they are.
-// Touch screens have no hover, so every 8 seconds the effect crosses the word by itself, then the company names light up one after the other.
-const CYCLE = 8, SWEEP = 4.4, NAME = 0.45; // seconds
+// Touch screens have no hover, so every 8 seconds the effect crosses the word by itself.
+const CYCLE = 8, SWEEP = 4.4; // seconds
 const DARK = "#491017", HAND = "#dba0a5", SLANT = -0.62; // the hand leans as in the logo
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -15,7 +15,6 @@ export function logoLetters(footer: HTMLElement) {
   const g = canvas.getContext("2d")!;
   const one = document.createElement("canvas"); // the letter being dressed
   const o = one.getContext("2d")!;
-  const names = [...footer.querySelectorAll<HTMLElement>(".ft-companies a")];
   const touch = matchMedia("(hover: none)").matches;
   const grow = touch ? 0.05 : 0.34; // on a phone a few letters change together, and must not cover each other
   const mouse = { x: 0, on: false };
@@ -103,12 +102,11 @@ export function logoLetters(footer: HTMLElement) {
     last = now;
     let on = mouse.on, x = mouse.x, reach = 0, idle = 0;
     if (touch) {
-      const s = ((now - started) / 1000) % CYCLE, lit = Math.floor((s - SWEEP) / NAME);
+      const s = ((now - started) / 1000) % CYCLE;
       on = s < SWEEP;
       x = pad + W * ((s / SWEEP) * 1.3 - 0.15);
       reach = W * 0.1; // a few letters at a time, so that each has long enough to be read
-      names.forEach((el, i) => el.classList.toggle("is-lit", !on && i === lit));
-      idle = on ? 0 : Math.max(16, (lit < names.length ? SWEEP + (lit + 1) * NAME - s : CYCLE - s) * 1000);
+      idle = on ? 0 : Math.max(16, (CYCLE - s) * 1000);
     }
     let moving = false;
     letters.forEach((l) => {
