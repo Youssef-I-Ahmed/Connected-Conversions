@@ -13,4 +13,4 @@ export const STORY = [
 ] as const satisfies readonly { id: string; kind: Kind }[];
 
 /** size: how close the camera is. shadow: how dark the lamp's shadow is. blur: how soft what is out of focus is. pace: how fast the camera travels. follow: how much it follows the mouse. */
-export const LOOK = { size: 0.7, shadow: 0.4, blur: 0.5, pace: 0.9, follow: 2.5 };
+export const LOOK = { size: 0.7, shadow: 0.4, blur: 0.5, pace: 1.05, follow: 2.5 };

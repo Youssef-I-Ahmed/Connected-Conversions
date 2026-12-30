@@ -35,14 +35,15 @@ const stage = async (el: HTMLElement, signal: AbortSignal, plain: () => void) =>
 
   const stops = startPaging(el.closest("main")!, signal);
   // the camera has its own time: the page only has to get to the first company, by wheel or finger, before it does
-  stops.add(() => resting(el, items.length).map((stop, i) => (i === 1 ? { ...stop, t: 1.4, swipe: 1.4 } : stop)));
+  stops.add(() => resting(el, items.length).map((stop, i) => (i === 1 ? { ...stop, t: 1.2, swipe: 1.2 } : i ? { ...stop, t: 0.8 } : stop)));
+  stops.oneByOne(() => el.classList.contains("is-moving")); // every company is shown before the next
   addEventListener("scroll", follow, { passive: true, signal });
   go = (i) => { // the way to a company passes the others: they are not shown
     const place = resting(el, items.length)[i + 1], open = el.classList.contains("is-open");
     if (!place) return;
     going = i;
     show(i);
-    stops.go(place.y, open ? 0.9 : 1.4, !open);
+    stops.go(place.y, open ? 0.8 : 1.2, !open);
   };
   (["wheel", "touchstart", "keydown"] as const).forEach((type) => addEventListener(type, () => { going = -1; }, { passive: true, signal }));
   dots.forEach((dot, i) => dot.addEventListener("click", () => go!(i), { signal }));

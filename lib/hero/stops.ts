@@ -5,6 +5,8 @@ import type Lenis from 'lenis';
    Every story says where its things are: add(() => [y, …]) or [{ y, t }], t = seconds.
    slow: a scene to be watched on the way, so it unrolls evenly instead of rushing off.
    swipe: its seconds when a finger starts it; a little more than t if left out.
+   oneByOne(moving): for a page where nothing may be passed over. However hard the scroll is, it goes to the next stop, and until
+   moving() is over a scroll the same way does nothing; one turn of the wheel counts once, for as long as it goes on.
    Everything stops with the signal, when the page is left. */
 type Stop = {y: number; t?: number; slow?: boolean; swipe?: number};
 
@@ -88,11 +90,17 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
   // for a finger: one even pace from rest to rest, whatever the swipe was
   const SOFT = 0.22;
   const even = (t: number): number => (t > 0.5 ? 1 - even(1 - t) : t < SOFT ? (t * t) / (2 * SOFT) / (1 - SOFT) : (t - SOFT / 2) / (1 - SOFT));
-  let ends = 0;
+  let ends = 0,
+    left = 0, // when the last move began, and which way it went
+    heading = 0,
+    moving: (() => boolean) | null = null;
+  const held = (dir: number) => !!moving && dir === heading && performance.now() - left < 3600 && (aim !== null || moving());
   function go(y: number, seconds?: number, slow?: boolean, easing = slow ? unroll : glide) {
     y = Math.round(clamp(y, 0, max()));
     const far = Math.abs(y - scrollY) / innerHeight,
       id = ++trip;
+    left = performance.now();
+    heading = Math.sign(y - scrollY);
     aim = y;
     kept = y;
     note();
@@ -113,6 +121,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     return dir > 0 ? all.find((s) => s.y > from + 6) : all.findLast((s) => s.y < from - 6);
   };
   function step(dir: number) {
+    if (held(dir)) return;
     const from = aim ?? scrollY,
       to = next(dir, from);
     if (!to) return;
@@ -169,7 +178,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
         spent = false;
       }
       // the push dies away to its lowest; rising well clear of that is a new one
-      if (spent && (notch ? ready : since > 280 && low && a > low * 1.7 + 8)) {
+      if (spent && (notch ? ready && !moving : since > 280 && low && a > low * 1.7 + 8)) {
         spent = false;
         sum = 0;
         low = 0;
@@ -205,7 +214,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
       e.preventDefault();
       if (e.key === 'Home') go(0);
       else if (e.key === 'End') go(max());
-      else if (!e.repeat || performance.now() - pushed > 400) {
+      else if (!e.repeat || (!moving && performance.now() - pushed > 400)) {
         pushed = performance.now();
         step(dir);
       }
@@ -257,6 +266,11 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
           return;
         } // sideways, or pulling the page down to refresh it
         drag.way = 1;
+        if (held(Math.sign(dy))) {
+          drag.played = true;
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
         drag.up = next(-1, drag.from)?.y ?? drag.from;
         drag.down = next(1, drag.from)?.y ?? drag.from;
         trip++;
@@ -341,5 +355,5 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     clearTimeout(wait);
   });
 
-  return {add: (f: () => (number | Stop)[]) => sources.push(f), go};
+  return {add: (f: () => (number | Stop)[]) => sources.push(f), go, oneByOne: (f: () => boolean) => { moving = f; }};
 }
