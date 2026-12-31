@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { clamp } from '../hero/hand';
 import { crowd, FIGURE, NOISE, passHeader, play } from '../scene';
-import { along, bell, createPath, GATES, heading, LAST, POINTS, RISE, risen, smooth, TOP, UP } from './path';
+import { along, bell, createPath, GATES, heading, LAST, POINTS, reached, RISE, risen, smooth, TOP, UP } from './path';
 
 type Part = { v: string; n: string; i: string };
 /** public/assets/why-road.json: the solids of the logo laid down as a road. main is ours, hand is the customer's */
@@ -29,28 +29,38 @@ const SKY = {
     gl_FragColor=vec4(c,1.);}`,
 };
 
-/* The people: small standing figures that always face the eye. seed: place on the road, pace, side, character */
-const PEOPLE = {
-  vertexShader: `attribute vec4 seed;uniform sampler2D road;uniform float time,flat_,gate[6];varying float vOn,vShine,vAlpha;varying vec2 vAt;
+/* The people: small standing figures that always face the eye. They never leave the road, and they travel with the visitor
+   (ride: how far that is), so what an arch does to them is seen as they pass it, and the way back undoes it.
+   seed: place on the road, size, side, character */
+const PEOPLE = `attribute vec4 seed;uniform sampler2D road;uniform float time,ride,flat_,gate[6];varying float vOn,vShine,vAlpha;varying vec2 vAt;invariant gl_Position;
   vec3 spot(float s,out vec2 n){float f=clamp(s,0.,1.)*511.,a=min(510.,floor(f));vec3 p=texelFetch(road,ivec2(int(a),0),0).xyz,q=texelFetch(road,ivec2(int(a)+1,0),0).xyz;vec2 d=normalize(q.xy-p.xy);n=vec2(-d.y,d.x);return mix(p,q,f-a);}
   void main(){
-    float s=fract(seed.x+time*.012*(.8+.4*seed.y));vec2 n;vec3 p=spot(s,n);float side=(seed.z-.5)*2.;
-    // 1 brings them on to the road; at 2 the wrong ones step aside and fade: nobody falls off the road
-    float pull=smoothstep(gate[0]-.07,gate[0],s),leave=seed.w<.34?gate[1]:9.,off=smoothstep(leave,leave+.05,s);
+    float s=fract(seed.x+ride+time*.009);vec2 n;vec3 c=spot(s,n);
+    // 1 lights them; at 2 the wrong ones go dark again, and are gone before the next arch
+    float lit=smoothstep(gate[0]-.012,gate[0]+.012,s),wrong=seed.w<.34?1.:0.,off=wrong*smoothstep(gate[1]-.008,gate[1]+.012,s),gone=wrong*smoothstep(gate[1]+.02,gate[1]+.05,s);
     // 4 sets them in three clear lanes; past 5 they shine, past 6 they grow
-    float lanes=smoothstep(gate[3]-.04,gate[3]+.02,s),lane=mix(side,floor(seed.z*2.999)-1.,lanes)*2.75;
-    vec3 loose=vec3(p.xy+n*(side*(9.+14.*seed.y)+sign(side)*2.75)+vec2(sin(time*.3+seed.x*60.),cos(time*.27+seed.y*60.))*.8,${FLOOR.toFixed(1)});
-    vec3 c=mix(loose,vec3(p.xy+n*lane,p.z),pull);c.z+=sin(pull*3.1416)*4.;
-    c.xy+=n*sign(side)*off*pull*(1.5+2.*seed.y);
-    vOn=pull*(1.-off);vShine=vOn*smoothstep(gate[4]-.02,gate[4]+.02,s);
-    float size=1.18*(.85+.35*seed.y)*(1.+.12*vShine+.4*vOn*smoothstep(gate[5]-.02,gate[5]+.02,s));
-    c.z+=size*.5*(1.-flat_)+.05+abs(sin(time*5.+seed.x*80.))*.05;
+    float lanes=smoothstep(gate[3]-.04,gate[3]+.02,s),side=mix((seed.z-.5)*2.,floor(seed.z*2.999)-1.,lanes)*2.75;
+    c.xy+=n*(side+sin(time*.5+seed.x*60.)*.22*(1.-lit));
+    vOn=lit*(1.-off);vShine=vOn*smoothstep(gate[4]-.02,gate[4]+.02,s);
+    float size=1.18*(.85+.35*seed.y)*(1.+.12*vShine+.4*vOn*smoothstep(gate[5]-.02,gate[5]+.02,s))*(1.-gone)*smoothstep(.012,.028,s)*smoothstep(1.,.985,s);
+    c.z+=size*.5*(1.-flat_)+.05+abs(sin(time*4.+ride*260.+seed.y*80.))*.05;
     vec4 mv=viewMatrix*vec4(c,1.);mv.xy+=position.xy*size*2.;
-    vAlpha=smoothstep(0.,.02,s)*smoothstep(1.,.96,s)*(1.-off)*smoothstep(1.5,5.,-mv.z);vAt=position.xy*2.;gl_Position=projectionMatrix*mv;
+    vAlpha=smoothstep(1.5,3.,-mv.z);vAt=position.xy*2.;gl_Position=projectionMatrix*mv;
     // a little nearer for the depth test only: the road must not cut the light at their feet
-    vec4 nearer=projectionMatrix*vec4(mv.xy,min(mv.z+1.1,-.4),1.);gl_Position.z=nearer.z/nearer.w*gl_Position.w;}`,
-  fragmentShader: FIGURE,
-};
+    vec4 nearer=projectionMatrix*vec4(mv.xy,min(mv.z+.7,-.4),1.);gl_Position.z=nearer.z/nearer.w*gl_Position.w;}`;
+
+/** Rows of three across the road, a little out of step, so that nobody walks through anybody. */
+function walkers(count: number) {
+  const figures = crowd(count),
+    seed = figures.attributes.seed as T.InstancedBufferAttribute,
+    rows = Math.ceil(count / 3);
+  for (let i = 0; i < count; i++) {
+    const lane = i % 3;
+    seed.setX(i, (Math.floor(i / 3) + lane / 3 + 0.3 * seed.getX(i)) / rows);
+    seed.setZ(i, (lane + 0.2 + 0.6 * seed.getZ(i)) / 3);
+  }
+  return figures;
+}
 
 /** section: the long box. Its .why-stage sticks, and holds the canvas and one .why-stop for each arch and one for the end.
     Null without WebGL. lost: the graphics gave up later on. */
@@ -168,12 +178,17 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   const spots = new T.DataTexture(new Float32Array(TOP.flatMap((p) => [p.x, p.y, p.z, 1])), POINTS, 1, T.RGBAFormat, T.FloatType);
   spots.needsUpdate = true;
   const flat = { value: 0 },
-    people = new T.Mesh(
-      crowd(upright.matches ? 400 : 640),
-      new T.ShaderMaterial({ ...PEOPLE, uniforms: { road: { value: spots }, time, flat_: flat, gate: { value: GATES } }, transparent: true, depthWrite: false }),
-    );
-  people.frustumCulled = false;
-  scene.add(people);
+    ride = { value: 0 },
+    uniforms = { road: { value: spots }, time, ride, flat_: flat, gate: { value: GATES } },
+    figures = walkers(upright.matches ? 330 : 480),
+    // first the bodies, and the nearer one hides the one behind; then the light round them and the shadow at their feet
+    bodies = new T.ShaderMaterial({ vertexShader: PEOPLE, fragmentShader: FIGURE.replace('if(a<.01)', 'if(core*vAlpha<.99)'), uniforms }),
+    lights = new T.ShaderMaterial({ vertexShader: PEOPLE, fragmentShader: FIGURE, uniforms, transparent: true, depthWrite: false });
+  for (const material of [bodies, lights]) {
+    const people = new T.Mesh(figures, material);
+    people.frustumCulled = false;
+    scene.add(people);
+  }
 
   let last = 0,
     shown = -2,
@@ -200,25 +215,31 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   function draw(t: number) {
     const travel = section.offsetHeight - stage.offsetHeight,
       box = section.getBoundingClientRect(),
-      aim = clamp(-box.top / travel) * LAST,
-      // on the way up there is nothing to read: the last line comes with the logo
-      step = aim > LAST - 0.75 && aim < LAST - 0.25 ? -1 : Math.round(aim);
+      aim = clamp(-box.top / travel) * LAST;
     if (travel <= 0) return false; // it is just being taken off the page
-    if (step !== shown) {
-      shown = step;
-      texts.forEach((el, i) => el.classList.toggle('on', i === step));
-    }
-    passHeader(section, words);
     // the page glides already: this only takes the edge off
     now.at += (aim - now.at) * (first ? 1 : 1 - Math.exp(-Math.min(120, t - last) * 0.0095));
     first = false;
     last = t;
     time.value = t / 1000;
 
+    // the words go by the same clock as the ride: they leave as it sets off, the next ones come as it arrives, and all of it back again
+    const step = Math.round(now.at);
+    texts.forEach((el, i) => {
+      const off = now.at - i,
+        seen = 1 - (i === LAST ? smooth(0.03, 0.3, -off) : smooth(0.1, 0.44, Math.abs(off))); // the last line comes with the logo
+      el.style.opacity = seen.toFixed(3);
+      el.style.translate = `0 ${(clamp(off, -0.5, 0.5) * -70).toFixed(1)}px`;
+      if (step !== shown) el.classList.toggle('on', i === step);
+    });
+    shown = step;
+    passHeader(section, words);
+
     if (!path) return false;
     const at = now.at,
       up = risen(at);
     path(at, eye.position, eye.quaternion);
+    ride.value = reached(at) - GATES[0];
     eye.position.z += Math.sin(t * 0.0012) * 0.1 * (1 - up);
     sky.position.copy(eye.position);
     fog.near = 50 + up * 800;
@@ -240,6 +261,7 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
     return Math.abs(aim - now.at) > 0.0008;
   }
 
+  signal.addEventListener('abort', () => texts.forEach((el) => el.removeAttribute('style'))); // a plain list again
   play({ section, canvas, gl, scenes: [scene, mirrored], signal, lost, size, draw });
   return true;
 }

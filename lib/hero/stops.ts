@@ -96,6 +96,12 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     heading = 0,
     moving: (() => boolean) | null = null;
   const held = (dir: number) => !!moving && dir === heading && performance.now() - left < 3600 && (aim !== null || moving());
+  // the footer is for whoever has finished the page: not while the last scene still plays, nor in the moment after it
+  const early = (y: number) => {
+    const now = performance.now();
+    if (!motion.footerWaits || y <= pageTop(sheet) + sheet.offsetHeight - innerHeight + 24 || y <= scrollY) return false;
+    return now < ends + motion.footerWaits * 1000 || (!!moving && now - left < 8000 && moving());
+  };
   function go(y: number, seconds?: number, slow?: boolean, easing = slow ? unroll : glide) {
     y = Math.round(clamp(y, 0, max()));
     const far = Math.abs(y - scrollY) / innerHeight,
@@ -125,7 +131,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     if (held(dir)) return;
     const from = aim ?? scrollY,
       to = next(dir, from);
-    if (!to) return;
+    if (!to || early(to.y)) return;
     const all = list(),
       leg = dir > 0 ? to : all[all.findIndex((s) => s.y === to.y) + 1]; // the same passage takes as long both ways
     go(to.y, leg?.t, leg?.slow);
@@ -274,6 +280,11 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
         }
         drag.up = next(-1, drag.from)?.y ?? drag.from;
         drag.down = next(1, drag.from)?.y ?? drag.from;
+        if (dy > 0 && early(drag.down)) {
+          drag.played = true;
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
         trip++;
         aim = null;
         dragging = true;
