@@ -25,5 +25,5 @@
 .form-alert .form-alert-close:is(:hover, :focus-visible) { background: rgb(255 255 255 / .1); color: #fff; }
 .form-alert-close svg { width: 15px; height: 15px; stroke-width: 2; }
 @keyframes form-alert-spin { to { transform: rotate(360deg); } }
-@media (max-width: 640px) { .form-alert { bottom: 16px; } }
+@media (max-width: 600px) { .form-alert { bottom: calc(16px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .form-alert { transition: none; } .form-alert-icon i { animation-duration: 2.4s; } }
