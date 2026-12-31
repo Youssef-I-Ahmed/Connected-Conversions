@@ -1,7 +1,9 @@
 // The big footer word: the letter under the mouse is dressed as the logo. The dark of the ring comes round it from the right,
 // the pale hand from the lower left, and then its four fingers close. The other letters stay as they are.
-// Touch screens have no hover, so every 8 seconds the effect crosses the word by itself.
-const CYCLE = 8, SWEEP = 4.4; // seconds
+// Touch screens have no hover, so every few seconds the effect crosses the word by itself.
+import { motion } from "./motion-config";
+
+const CYCLE = motion.touchEvery, SWEEP = CYCLE * 0.8; // seconds
 const DARK = "#491017", HAND = "#dba0a5", SLANT = -0.62; // the hand leans as in the logo
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -24,7 +26,7 @@ export function logoLetters(footer: HTMLElement) {
   const build = () => {
     const r = label.getBoundingClientRect(), b = box.getBoundingClientRect(), css = getComputedStyle(label);
     if (!r.width) return;
-    D = Math.min(2, devicePixelRatio || 1);
+    D = Math.min(3, devicePixelRatio || 1);
     W = r.width;
     S = parseFloat(css.fontSize);
     pad = Math.ceil(S * 0.3);
@@ -111,7 +113,7 @@ export function logoLetters(footer: HTMLElement) {
     let moving = false;
     letters.forEach((l) => {
       const here = on && l.ch !== " " && x >= l.x - reach && x < l.x + l.w + reach, was = l.on;
-      l.on += ((here ? 1 : 0) - l.on) * (1 - Math.exp(-dt * (touch ? 6.5 : 4.8)));
+      l.on += ((here ? 1 : 0) - l.on) * (1 - Math.exp(-dt * (touch ? 9 : 4.8)));
       if (here ? l.on > 0.995 : l.on < 0.03) l.on = here ? 1 : 0;
       if (l.on !== was) moving = true;
     });

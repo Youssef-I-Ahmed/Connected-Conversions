@@ -32,7 +32,7 @@
 @media (max-width: 900px) and (max-aspect-ratio: 1/1) {
   .why-stage { padding-top: 124px; }
   .moves .why-ride:not(.is-plain) {
-    --words: clamp(88px, 50svh - 229px, 190px); /* off the top edge, nearer to the arch */
+    --words: clamp(84px, 50svh - 275px, 150px); /* off the top edge, nearer to the arch */
     .title { top: var(--words); font-size: 19px; }
     .why-stops { top: calc(var(--words) + 38px); }
     .why-name { font-size: clamp(28px, 7.9vw, 54px); }

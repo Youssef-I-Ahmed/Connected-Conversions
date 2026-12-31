@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LOGO, TAB } from "@/lib/art";
 import { motion } from "@/lib/motion-config";
-import { BARS, LINES, foldNav, iconMotion, playEvery8, tapAway } from "@/lib/nav-fold";
+import { BARS, LINES, foldNav, iconMotion, playAgain, tapAway } from "@/lib/nav-fold";
 import { copy, href, PAGES, type Lang, type Page } from "@/lib/site";
 import { Art } from "./Art";
 
@@ -60,7 +60,7 @@ export function Header({ lang, page }: { lang: Lang; page: Page }) {
 
   useEffect(() => {
     const btn = head.current!.querySelector<HTMLElement>(".burger")!;
-    if (motion.menuIcon) return playEvery8(iconMotion(btn), () => btn.offsetWidth > 0 && btn.ariaExpanded !== "true");
+    if (motion.menuIcon) return playAgain(iconMotion(btn), () => btn.offsetWidth > 0 && btn.ariaExpanded !== "true");
   }, []);
 
   useEffect(() => {

@@ -44,10 +44,10 @@
   .city p.city-say { font-size: 23px; }
   :lang(ar) .city p:not(.city-say) { line-height: 1.62; }
   .moves .city:not(.is-plain) {
-    .city-stage::before { background: linear-gradient(transparent 34%, rgb(30 5 12 / .84) 60%); }
-    .city-stage::after { background: linear-gradient(transparent 34%, rgb(251 232 225 / .9) 60%); }
+    .city-stage::before { background: linear-gradient(transparent 29%, rgb(30 5 12 / .84) 55%); }
+    .city-stage::after { background: linear-gradient(transparent 29%, rgb(251 232 225 / .9) 55%); }
     .city-stops { left: 24px; right: 24px; width: auto; align-items: end; }
-    .city-stop { padding: 0 0 34px; }
+    .city-stop { padding: 0 0 calc(34px + 5svh); }
   }
 }
 @media (min-width: 600px) and (max-width: 900px) and (max-aspect-ratio: 1/1) {
@@ -60,7 +60,7 @@
   .city-name { font-size: 32px; }
   .city p { font-size: 13.5px; line-height: 1.4; }
   .city p.city-say { font-size: 19px; }
-  .moves .city:not(.is-plain) .city-stop { padding-bottom: 22px; }
+  .moves .city:not(.is-plain) .city-stop { padding-bottom: calc(22px + 3svh); }
 }
 /* a phone on its side */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {

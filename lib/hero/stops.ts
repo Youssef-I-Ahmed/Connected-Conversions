@@ -1,4 +1,5 @@
 import type Lenis from 'lenis';
+import { motion } from '../motion-config';
 
 /* One scroll, one move: a turn of the wheel, a key or a swipe carries the page
    straight to the next thing and stops exactly on it.
@@ -84,9 +85,9 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
     }, []);
   }
 
-  // away at once, then a soft landing
+  // away at once, then a soft landing. unroll, for a scene: it sets off gently, so that its beginning is seen too
   const glide = (t: number) => 1 - (1 - t ** 1.2) ** 3;
-  const unroll = (t: number) => 1 - (1 - t ** 1.35) ** 1.8;
+  const unroll = (t: number) => 1 - (1 - t ** 1.7) ** 1.9;
   // for a finger: one even pace from rest to rest, whatever the swipe was
   const SOFT = 0.22;
   const even = (t: number): number => (t > 0.5 ? 1 - even(1 - t) : t < SOFT ? (t * t) / (2 * SOFT) / (1 - SOFT) : (t - SOFT / 2) / (1 - SOFT));
@@ -108,7 +109,7 @@ export function createStops(lenis: Lenis, sheet: HTMLElement, signal: AbortSigna
       aim = null;
       return;
     }
-    const duration = seconds || clamp(0.56 + 0.14 * far, 0.56, 1.3),
+    const duration = (seconds && seconds / motion.scrollPace) || clamp(0.56 + 0.14 * far, 0.56, 1.3),
       done = () => {
         if (id === trip) aim = null;
       };

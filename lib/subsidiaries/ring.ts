@@ -143,10 +143,10 @@ export async function createRing(
     first = true;
   const mouse = { x: 0, y: 0, nowX: 0, nowY: 0 };
 
-  function size() {
+  function size(sharp: number) {
     W = canvas.clientWidth || 1;
     H = canvas.clientHeight || 1;
-    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? 2 : 1.6));
+    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? sharp : 1.6));
     gl.setSize(W, H, false);
     eye.aspect = W / H;
     const seen = words.offsetHeight; // less than the canvas while a phone shows its address bar

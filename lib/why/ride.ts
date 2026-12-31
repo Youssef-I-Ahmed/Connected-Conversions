@@ -35,18 +35,18 @@ const PEOPLE = {
   vec3 spot(float s,out vec2 n){float f=clamp(s,0.,1.)*511.,a=min(510.,floor(f));vec3 p=texelFetch(road,ivec2(int(a),0),0).xyz,q=texelFetch(road,ivec2(int(a)+1,0),0).xyz;vec2 d=normalize(q.xy-p.xy);n=vec2(-d.y,d.x);return mix(p,q,f-a);}
   void main(){
     float s=fract(seed.x+time*.012*(.8+.4*seed.y));vec2 n;vec3 p=spot(s,n);float side=(seed.z-.5)*2.;
-    // 1 brings them on to the road; at 2 the wrong ones go their own way
+    // 1 brings them on to the road; at 2 the wrong ones step aside and fade: nobody falls off the road
     float pull=smoothstep(gate[0]-.07,gate[0],s),leave=seed.w<.34?gate[1]:9.,off=smoothstep(leave,leave+.05,s);
     // 4 sets them in three clear lanes; past 5 they shine, past 6 they grow
     float lanes=smoothstep(gate[3]-.04,gate[3]+.02,s),lane=mix(side,floor(seed.z*2.999)-1.,lanes)*2.75;
     vec3 loose=vec3(p.xy+n*(side*(9.+14.*seed.y)+sign(side)*2.75)+vec2(sin(time*.3+seed.x*60.),cos(time*.27+seed.y*60.))*.8,${FLOOR.toFixed(1)});
     vec3 c=mix(loose,vec3(p.xy+n*lane,p.z),pull);c.z+=sin(pull*3.1416)*4.;
-    c.xy+=n*sign(side)*off*pull*(6.+9.*seed.y);c.z=mix(c.z,${FLOOR.toFixed(1)},off*off*pull);
+    c.xy+=n*sign(side)*off*pull*(1.5+2.*seed.y);
     vOn=pull*(1.-off);vShine=vOn*smoothstep(gate[4]-.02,gate[4]+.02,s);
     float size=1.18*(.85+.35*seed.y)*(1.+.12*vShine+.4*vOn*smoothstep(gate[5]-.02,gate[5]+.02,s));
     c.z+=size*.5*(1.-flat_)+.05+abs(sin(time*5.+seed.x*80.))*.05;
     vec4 mv=viewMatrix*vec4(c,1.);mv.xy+=position.xy*size*2.;
-    vAlpha=smoothstep(0.,.02,s)*smoothstep(1.,.96,s)*(1.-.5*off)*smoothstep(1.5,5.,-mv.z);vAt=position.xy*2.;gl_Position=projectionMatrix*mv;
+    vAlpha=smoothstep(0.,.02,s)*smoothstep(1.,.96,s)*(1.-off)*smoothstep(1.5,5.,-mv.z);vAt=position.xy*2.;gl_Position=projectionMatrix*mv;
     // a little nearer for the depth test only: the road must not cut the light at their feet
     vec4 nearer=projectionMatrix*vec4(mv.xy,min(mv.z+1.1,-.4),1.);gl_Position.z=nearer.z/nearer.w*gl_Position.w;}`,
   fragmentShader: FIGURE,
@@ -181,11 +181,11 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   const now = { at: 0 };
   let path: ReturnType<typeof createPath>;
 
-  function size() {
+  function size(sharp: number) {
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
     if (!W || !H) return;
-    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? 2 : 1.6));
+    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? sharp : 1.6));
     gl.setSize(W, H, false);
     eye.aspect = W / H;
     const tall = upright.matches;

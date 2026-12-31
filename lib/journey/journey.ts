@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
 import { clamp, customerFinger, mix, room, solid } from '../hero/hand';
+import { SHARP } from '../scene';
 import { between, CX, road } from './road';
 
 const RING = 35.45 - CX, // the middle of its left ring
@@ -118,7 +119,7 @@ export function createJourney(section: HTMLElement, signal: AbortSignal, lost: (
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     W = canvas.clientWidth;
     H = canvas.clientHeight;
-    gl.setPixelRatio(Math.min(devicePixelRatio, stacked.matches ? 2 : 1.6));
+    gl.setPixelRatio(Math.min(devicePixelRatio, stacked.matches ? SHARP : 1.6));
     gl.setSize(W, H, false);
     eye.aspect = W / H;
     eye.updateProjectionMatrix();

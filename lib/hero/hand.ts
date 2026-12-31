@@ -382,7 +382,7 @@ export function createHand(canvas: HTMLCanvasElement) {
   let view: Record<'rest' | 'close', {x: number; y: number; z: number}> | null = null;
   /* photo: where the picture lies on the canvas. rest: the whole loop's place; close: the grip's; x y as parts of the canvas, h its height in it. */
   function size(w: number, h: number, photo: {x: number; y: number; w: number; h: number}, rest: Place, close: Place) {
-    gl.setPixelRatio(Math.min(devicePixelRatio, w < 768 ? 2 : 1.6));
+    gl.setPixelRatio(Math.min(devicePixelRatio, w < 768 ? 2.5 : 1.6));
     gl.setSize(w, h, false);
     eye.setViewOffset(photo.w, photo.h, -photo.x, -photo.y, w, h);
     const f = (FOCAL * photo.w) / PHOTO[0],

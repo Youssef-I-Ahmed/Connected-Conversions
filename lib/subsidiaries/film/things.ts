@@ -65,8 +65,8 @@ const trophy: Make = (b) => {
   const g = new T.Group(), s = new T.Shape(), W = 0.17, H = 0.21; s.moveTo(-W / 2, 0); s.lineTo(W / 2, 0); s.lineTo(W / 2, H * 0.78); s.quadraticCurveTo(0, H * 1.2, -W / 2, H * 0.78); s.closePath();
   g.add(box(0.21, 0.044, 0.1, WALNUT(), 0, 0.022, 0, 0.005), box(0.19, 0.012, 0.085, mat(b.color, { rough: 0.35, clear: 0.6 }), 0, 0.05, 0, 0.003), box(0.09, 0.022, 0.002, BRASS(), 0, 0.022, 0.051, 0.0008));
   const c = mesh(new T.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 3, curveSegments: 40 }), new T.MeshPhysicalMaterial({ color: '#dcebee', roughness: 0.04, transparent: true, opacity: 0.24, specularIntensity: 1, clearcoat: 1, side: T.DoubleSide, depthWrite: false })); c.castShadow = false; c.userData.clear = true; c.position.set(0, 0.058, -0.015); g.add(c); const e = new T.LineSegments(new T.EdgesGeometry(new T.ExtrudeGeometry(s, { depth: 0.036, bevelEnabled: false, curveSegments: 24 }), 30), new T.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55 })); e.position.set(0, 0.058, -0.018); g.add(e);
-  const m = mark(b, 0.125, { solid: true, deep: 0.75 }); m.position.set(0, 0.058 + H * 0.5, 0.026); g.add(m);
-  return { group: g, view: { look: [0, 0.145, 0], from: [-0.3, 0.24, 0.82], high: 0.34 }, move: (_, t) => { m.rotation.y = Math.sin(t * 0.5) * 0.06; } };
+  const m = mark(b, 0.12, { solid: true, deep: 0.6 }); m.position.set(0, 0.058 + H * 0.5, 0.0215); /* it lies on the face of the glass: further out it slides off the middle */ g.add(m);
+  return { group: g, view: { look: [0, 0.145, 0], from: [-0.17, 0.225, 0.85], high: 0.34 }, move: (_, t) => { m.rotation.y = Math.sin(t * 0.5) * 0.015; } };
 };
 
 /** a system at work: what is connected to what, the code behind it, and a line of steps along which the work goes by itself */
@@ -114,7 +114,7 @@ const model: Make = (b) => {
   [-0.36, -0.29, -0.2, 0.2, 0.29, 0.36].forEach((x, i) => g.add(rod(0.003, 0.003, 0.03, card, x, Y + 0.05, 0.2), mesh(new T.IcosahedronGeometry(0.02 + (i % 3) * 0.004, 2), mat('#7f9d79', { rough: 0.95 }), x, Y + 0.077, 0.2)));
   const roll = rod(0.025, 0.025, 0.6, mat('#fffdf9'), 0.72, Y + 0.026, 0.05); roll.rotation.set(Math.PI / 2, 0, 0.15); g.add(roll);
   const rule = box(0.3, 0.003, 0.035, BRASS(), -0.66, Y + 0.004, 0.28, 0.001); rule.rotation.y = 0.5; g.add(rule);
-  return { group: g, move: (o, t) => { floors.forEach(({ o: f, y, at }) => { const k = smooth(at, at + 0.4, o); f.position.y = y + (1 - k) * 0.5; f.scale.setScalar(Math.max(0.001, k)); }); sign.scale.setScalar(Math.max(0.001, smooth(0.6, 1, o))); sign.rotation.y = (1 - o) * 2 + Math.sin(t * 0.7) * 0.12; } };
+  return { group: g, move: (o, t) => { floors.forEach(({ o: f, y, at }) => { const k = smooth(at, at + 0.4, o); f.position.y = y - (1 - k) * 0.02; f.scale.setScalar(Math.max(0.001, k)); }); sign.scale.setScalar(Math.max(0.001, smooth(0.6, 1, o))); sign.rotation.y = (1 - o) * 2 + Math.sin(t * 0.7) * 0.12; } };
 };
 
 /** Newton's cradle: one ball moves the next */
@@ -170,7 +170,7 @@ const contract: Make = (b) => {
   }), PW = 0.36, PH = 0.496;
   [0.09, -0.035].forEach((a, i) => { const s = box(PW, 0.002, PH, PAPER(), 0.01 * i, 0.0095 + i * 0.002, 0.004, 0.0009); s.rotation.y = a; flat.add(s); });
   const page = new T.Mesh(new T.PlaneGeometry(PW, PH).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: text, roughness: 0.9 })); page.position.y = 0.0136; page.receiveShadow = true; flat.add(page);
-  const m = mark(b, 0.25, { deep: 0.05 }); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.0142, -0.155); flat.add(m);
+  const m = mark(b, 0.25, { deep: 0.012 }); /* printed: any height closes the thin gaps between the fingers */  m.rotation.x = -Math.PI / 2; m.position.set(0, 0.0142, -0.155); flat.add(m);
   const path = signature(0.0004, 0.004, 0.204), stroke = new T.Mesh(new T.TubeGeometry(path, 1100, 0.0009, 6), new T.MeshBasicMaterial({ color: '#1b2a6b' })), total = stroke.geometry.index!.count; stroke.castShadow = false; flat.add(stroke);
   const pen = new T.Group(), body = mat('#491017', { rough: 0.2, clear: 1 });
   const band = (y: number, r: number, high = 0.0035) => spin([[r - 0.002, y], [r, y + 0.0006], [r, y + high - 0.0006], [r - 0.002, y + high]], brass);

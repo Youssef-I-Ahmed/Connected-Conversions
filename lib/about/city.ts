@@ -318,11 +318,11 @@ export function createCity(section: HTMLElement, signal: AbortSignal, lost: () =
     from = new T.Vector3(),
     to = new T.Vector3();
 
-  function size() {
+  function size(sharp: number) {
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
     if (!W || !H) return;
-    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? 2 : 1.5));
+    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? sharp : 1.5));
     gl.setSize(W, H, false);
     eye.aspect = W / H;
     eye.fov = upright.matches ? 58 : 38;

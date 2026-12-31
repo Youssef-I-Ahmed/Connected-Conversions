@@ -102,16 +102,16 @@ export async function createShake(section: HTMLElement, signal: AbortSignal, los
   count(); // the browser may have kept what was typed
 
   const mouse = { x: 0, y: 0 };
-  section.addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { signal });
+  section.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { signal });
 
   /* ---------- The picture ---------- */
   let last = 0,
     first = true;
-  function size() {
+  function size(sharp: number) {
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
     if (!W || !H) return;
-    gl.setPixelRatio(Math.min(devicePixelRatio, 2));
+    gl.setPixelRatio(Math.min(devicePixelRatio, sharp));
     gl.setSize(W, H, false);
     // the hands stand on the lower edge as wide as the panel, or smaller where the words leave less room; the sleeves may fade out beside the words
     const top = words.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top,

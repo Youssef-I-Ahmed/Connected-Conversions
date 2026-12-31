@@ -9,10 +9,9 @@ export function startHome(track: HTMLElement, stage: HTMLElement, signal: AbortS
   if (!at) return; // no WebGL: the page as designed
   const sheet = track.closest('main')!;
 
-  const restoration = history.scrollRestoration;
   history.scrollRestoration = 'manual';
   signal.addEventListener('abort', () => {
-    history.scrollRestoration = restoration;
+    history.scrollRestoration = 'auto';
   });
 
   const stops = startPaging(sheet, signal);
