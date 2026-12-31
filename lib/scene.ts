@@ -1,12 +1,16 @@
 /* What the 3D of a sticky section always needs: when to draw, when to rest, and how to leave nothing behind. */
 import * as T from 'three';
 import { clamp } from './hero/hand';
+import { light } from './iphone';
 
 /** Soft random shapes for shaders: cloud(p) gives 0 to 1. */
 export const NOISE = `
+#ifndef OCTAVES
+#define OCTAVES 5
+#endif
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-float cloud(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+17.1;a*=.5;}return s;}`;
+float cloud(vec2 p){float a=.484375/(1.-exp2(-float(OCTAVES))),s=0.;for(int i=0;i<OCTAVES;i++){s+=a*noise(p);p=p*2.03+17.1;a*=.5;}return s;}`;
 
 /** A small standing figure on a card, its light and its shadow. The vertex shader gives vAt (-1 to 1 on the card), vAlpha,
     vOn (0 a stranger, 1 one of ours) and vShine; seen from above (flat_ 1) it is a dot. */
@@ -46,6 +50,8 @@ export function passHeader(section: HTMLElement, words: Iterable<HTMLElement>) {
 
 /** How many points a phone's picture has for each of its own: up to SHARP; play() goes down a step when the phone can't keep up. */
 export const SHARP = 2.5;
+/** The same, on this phone. */
+export const sharpest = () => (light() ? 2 : SHARP);
 const PLAIN = 1.5;
 
 type Play = {
@@ -67,9 +73,11 @@ export function play({ section, canvas, gl, scenes, signal, lost, size, draw }: 
   let raf = 0,
     resting = 0,
     near = false,
-    sharp = SHARP,
+    sharp = sharpest(),
     before = 0,
     slow = 0;
+  const calm = light(); // on iPhones the step down waits for the end of the move: a new canvas in the middle of one is a jump
+  const late = calm ? 38 : 30; // Low Power Mode on an iPhone gives a picture every 33 ms: that alone is not slow
   const wake = () => {
     if (!raf && near && !document.hidden && !signal.aborted) raf = requestAnimationFrame(frame);
   };
@@ -79,8 +87,8 @@ export function play({ section, canvas, gl, scenes, signal, lost, size, draw }: 
       took = time - before;
     before = moving ? time : 0;
     // twenty slow pictures more than quick ones: fewer points, once and for all
-    if (moving && took < 400) slow = Math.max(0, slow + (took > 30 ? 1 : -1));
-    if (slow > 20 && sharp > PLAIN) {
+    if (moving && took < 400 && !(calm && slow > 20)) slow = Math.max(0, slow + (took > late ? 1 : -1));
+    if (slow > 20 && sharp > PLAIN && !(calm && moving)) {
       sharp -= 0.5;
       slow = 0;
       size(sharp);
@@ -119,6 +127,10 @@ export function play({ section, canvas, gl, scenes, signal, lost, size, draw }: 
       scene.environment?.dispose();
     });
     gl.dispose();
+    // the graphics card's memory goes back now, not whenever the browser gets round to it; not if the same canvas is used again
+    setTimeout(() => {
+      if (!canvas.isConnected) gl.forceContextLoss();
+    });
   });
   size(sharp);
   draw(performance.now()); // the slow first picture, before anyone looks

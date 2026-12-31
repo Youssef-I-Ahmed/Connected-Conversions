@@ -4,7 +4,7 @@
 import * as T from 'three';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
 import { clamp, customerFinger, mix, room, solid } from '../hero/hand';
-import { SHARP } from '../scene';
+import { sharpest } from '../scene';
 import { between, CX, road } from './road';
 
 const RING = 35.45 - CX, // the middle of its left ring
@@ -119,7 +119,7 @@ export function createJourney(section: HTMLElement, signal: AbortSignal, lost: (
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     W = canvas.clientWidth;
     H = canvas.clientHeight;
-    gl.setPixelRatio(Math.min(devicePixelRatio, stacked.matches ? SHARP : 1.6));
+    gl.setPixelRatio(Math.min(devicePixelRatio, stacked.matches ? sharpest() : 1.6));
     gl.setSize(W, H, false);
     eye.aspect = W / H;
     eye.updateProjectionMatrix();
@@ -200,6 +200,10 @@ export function createJourney(section: HTMLElement, signal: AbortSignal, lost: (
     scene.environment?.dispose();
     key.dispose();
     gl.dispose();
+    // the graphics card's memory goes back now, not whenever the browser gets round to it; not if the same canvas is used again
+    setTimeout(() => {
+      if (!canvas.isConnected) gl.forceContextLoss();
+    });
   });
   size();
   draw(performance.now()); // the slow first picture, before anyone looks
