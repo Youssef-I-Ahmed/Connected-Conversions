@@ -1,30 +1,25 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import type { Copy } from "@/i18n/en";
 import { FIELDS, MAX, REQUIRED, problem, type Field, type Problem } from "@/lib/contact";
 import { CONTACT, type Lang } from "@/lib/site";
-
-type Alert = "ok" | "invalid" | "busy" | "error";
+import FormAlert, { type FormAlertState } from "./FormAlert";
 
 export function ContactForm({ t, lang }: { t: Copy["connect"]; lang: Lang }) {
   const [sending, setSending] = useState(false);
-  const [alert, setAlert] = useState<Alert | null>(null);
+  const [alert, setAlert] = useState<FormAlertState | null>(null);
   const [wrong, setWrong] = useState<Partial<Record<Field, Problem | null>>>({});
   const busy = useRef(false); // two quick clicks come before the button is disabled
 
-  useEffect(() => {
-    if (alert !== "ok") return;
-    const timer = setTimeout(() => setAlert(null), 8000);
-    return () => clearTimeout(timer);
-  }, [alert]);
+  const failed = (text: string, email?: string) => setAlert({ kind: "failed", title: t.alerts.failed, text, email });
 
   const check = (name: Field, value: string) => setWrong((was) => ({ ...was, [name]: problem(name, value) }));
 
   /** Marks the fields and takes the visitor to the first one. */
   function refuse(form: HTMLFormElement, found: Partial<Record<Field, Problem | null>>) {
     setWrong(found);
-    setAlert("invalid");
-    const first = FIELDS.find((name) => found[name]);
+    const marked = FIELDS.filter((name) => found[name]), first = marked[0];
+    setAlert({ kind: "check", title: t.alerts.check, text: marked.length === 1 ? `${t.wrong[found[first]!]}.` : t.invalid });
     if (first) (form.elements.namedItem(first) as HTMLElement).focus();
   }
 
@@ -37,7 +32,7 @@ export function ContactForm({ t, lang }: { t: Copy["connect"]; lang: Lang }) {
     if (FIELDS.some((name) => found[name])) return refuse(form, found);
     busy.current = true;
     setWrong({});
-    setAlert(null);
+    setAlert({ kind: "sending", title: t.sending, text: t.alerts.sending });
     setSending(true);
     try {
       const r = await fetch("/api/contact", {
@@ -47,14 +42,14 @@ export function ContactForm({ t, lang }: { t: Copy["connect"]; lang: Lang }) {
         signal: AbortSignal.timeout(20_000),
       });
       if (r.status === 422) refuse(form, (await r.json()).fields ?? {});
-      else if (r.status === 429) setAlert("busy");
-      else if (!r.ok) setAlert("error");
+      else if (r.status === 429) failed(t.busy);
+      else if (!r.ok) failed(t.error, CONTACT.email);
       else {
         form.reset(); // the hands shake: lib/connect listens for this
-        setAlert("ok");
+        setAlert({ kind: "sent", title: t.alerts.sent[0], text: t.alerts.sent[1] });
       }
     } catch {
-      setAlert("error");
+      failed(t.error, CONTACT.email);
     }
     busy.current = false;
     setSending(false);
@@ -75,7 +70,7 @@ export function ContactForm({ t, lang }: { t: Copy["connect"]; lang: Lang }) {
       onBlur: (e: { currentTarget: { value: string } }) => { if (e.currentTarget.value.trim()) check(name, e.currentTarget.value); },
       onChange: (e: { currentTarget: { value: string } }) => {
         if (bad) check(name, e.currentTarget.value);
-        if (alert) setAlert(null);
+        if (alert?.kind === "check") setAlert(null);
       },
     };
     return (
@@ -96,15 +91,7 @@ export function ContactForm({ t, lang }: { t: Copy["connect"]; lang: Lang }) {
       {field("message")}
       <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <button className="send" type="submit" disabled={sending}>{sending ? t.sending : t.send}</button>
-      <div className="toast-area" role={alert === "ok" ? "status" : "alert"}>
-        {alert && (
-          <div className={`toast toast-${alert}`}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={alert === "ok" ? "M5 12.5l4.5 4.5L19 7.5" : "M12 6v7.5M12 17.6v.1"} /></svg>
-            <p>{t[alert]}{alert === "error" && <> <a href={`mailto:${CONTACT.email}`} dir="ltr">{CONTACT.email}</a></>}</p>
-            <button type="button" aria-label={t.close} onClick={() => setAlert(null)}>×</button>
-          </div>
-        )}
-      </div>
+      <FormAlert alert={alert} onClose={() => setAlert(null)} closeLabel={t.close} />
     </form>
   );
 }

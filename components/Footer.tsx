@@ -47,7 +47,7 @@ export function Footer({ lang }: { lang: Lang }) {
         </div>
         <div className="ft-col ft-companies">
           <h3>{t.companies}</h3>
-          <ul lang="en">{COMPANIES.filter((c) => c.id !== "conversions").map((c) => <li key={c.id}><Link href={href(lang, "subsidiaries")} data-text={c.name} style={{ "--c": c.color } as CSSProperties}><span>{c.name}</span></Link></li>)}</ul>
+          <ul lang="en">{COMPANIES.filter((c) => c.id !== "conversions").map((c) => <li key={c.id}><a href={c.url} target="_blank" rel="noopener noreferrer" data-text={c.name} style={{ "--c": c.color } as CSSProperties}><span>{c.name}</span></a></li>)}</ul>
         </div>
         <div className="ft-col">
           <h3>{t.support}</h3>
