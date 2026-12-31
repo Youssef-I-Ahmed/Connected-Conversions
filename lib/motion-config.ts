@@ -26,6 +26,7 @@ export const motion = {
   touchEvery: 3, // touch screens have no hover: what the mouse would start plays by itself, again every so many seconds
   touchClicks: false, // Subsidiaries on touch screens: true = the dots and a swipe to the side also go to a company. false = the scroll only
   scrollPace: 1.35, // how fast a scene plays after a scroll, on every page: 1 = as it was, 2 = twice as fast
+  iphoneLight: true, // iPhones only: the 3D is drawn with 2 points for each of the screen's own instead of 2.5, with lighter shadows and softness (lib/iphone). false = as on every other phone
   topOnReload: true, // a refresh always starts at the top of the page
   langSwitch: true, // العربية / EN button
 } as const;

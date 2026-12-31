@@ -2,6 +2,7 @@
    Its points know two places, the logo's and the building's (hand-data.js), and the camera is the photo's own. */
 import * as T from 'three';
 import {CAMERA, PHOTO, LOOP, PALE, FINGERS} from './hand-data';
+import {light} from '../iphone';
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)),
   mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (a: number, b: number, v: number) => {
@@ -382,7 +383,7 @@ export function createHand(canvas: HTMLCanvasElement) {
   let view: Record<'rest' | 'close', {x: number; y: number; z: number}> | null = null;
   /* photo: where the picture lies on the canvas. rest: the whole loop's place; close: the grip's; x y as parts of the canvas, h its height in it. */
   function size(w: number, h: number, photo: {x: number; y: number; w: number; h: number}, rest: Place, close: Place) {
-    gl.setPixelRatio(Math.min(devicePixelRatio, w < 768 ? 2.5 : 1.6));
+    gl.setPixelRatio(Math.min(devicePixelRatio, w < 768 ? (light() ? 2 : 2.5) : 1.6));
     gl.setSize(w, h, false);
     eye.setViewOffset(photo.w, photo.h, -photo.x, -photo.y, w, h);
     const f = (FOCAL * photo.w) / PHOTO[0],

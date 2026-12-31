@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { clamp, mix, smooth } from '../../hero/hand';
 import { motion } from '../../motion-config';
+import { light as iphone } from '../../iphone';
 import { play } from '../../scene';
 import { solids, type Mark } from '../arm';
 import { scrolled } from '../ring';
@@ -99,7 +100,7 @@ const MOVES: Kind[] = ['cradle', 'contract'];
 export async function createFilm(section: HTMLElement, { companies, picked, pick, signal, lost }: Options) {
   const [drawings, shape] = await Promise.all(['/assets/company-marks.json', '/assets/film/hand.json'].map(async (file) => { const answer = await fetch(file, { signal }); if (!answer.ok) throw new Error(file); return answer.json(); })) as [Record<string, Mark>, HandData];
   if (signal.aborted) return null;
-  const cv = section.querySelector('canvas')!, light = LIGHT, N = companies.length;
+  const cv = section.querySelector('canvas')!, light = LIGHT, N = companies.length, small = iphone();
   let gl: T.WebGLRenderer;
   try { gl = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }); } catch { return null; }
   gl.toneMapping = T.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
@@ -130,7 +131,7 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
   }
   // glass throws no shade into corners: it says so in the picture's fourth number
   scene.traverse((x) => { if (!x.userData.clear) return; const m = (x as T.Mesh).material as T.Material; Object.assign(m, { blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.ZeroFactor }); });
-  const film = makeLens(gl, scene, eye, upright.matches), u = film.u;
+  const film = makeLens(gl, scene, eye, upright.matches, small), u = film.u;
   signal.addEventListener('abort', () => film.dispose());
 
   const mouse = { x: 0, y: 0, nx: 0, ny: 0 };
@@ -155,8 +156,8 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
     long = clamp(1.7 + d * 0.33 + Math.abs(to[3] - from[3]) * 0.62, 2.3, 4.6) / LOOK.pace; rise = Math.max(0, 1.62 - (from[1] + to[1]) / 2) * smooth(1, 3, d); // over the chairs, not through them
   };
   /* how many points the picture has: it starts in the middle, goes up a step while the machine keeps up without effort, and down when it does not; a step that was too much is not tried again */
-  const own = devicePixelRatio, SHARP = upright.matches ? [Math.min(own, 1.5), Math.min(own, 1.75), Math.min(own, 2), Math.min(own, 2.5)] : [Math.min(own, 0.85), Math.min(own, 1.1), Math.min(Math.max(own, 1.25), 1.5), Math.min(Math.max(own * 1.25, 1.5), 1.9)];
-  let level = 2, most = 3, wait = 0; key.shadow.autoUpdate = false;
+  const own = devicePixelRatio, SHARP = upright.matches ? small ? [Math.min(own, 1.5), Math.min(own, 1.75)] : [Math.min(own, 1.5), Math.min(own, 1.75), Math.min(own, 2), Math.min(own, 2.5)] : [Math.min(own, 0.85), Math.min(own, 1.1), Math.min(Math.max(own, 1.25), 1.5), Math.min(Math.max(own * 1.25, 1.5), 1.9)];
+  let level = small ? 1 : 2, most = 3, wait = 0; key.shadow.autoUpdate = false;
   const size = () => { W = cv.clientWidth || 1; H = cv.clientHeight || 1; const r = SHARP[level]; gl.setPixelRatio(r); gl.setSize(W, H, false); film.size(W * r, H * r); eye.aspect = W / H; };
 
   play({ section, canvas: cv, gl, scenes: [scene], signal, lost, size,
@@ -165,6 +166,7 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
       // the camera leaves as soon as the page does, both ways: the way down has nothing of its own to show
       if (Math.abs(aim - lastAim) > 0.0005 || first) { inside = first ? aim > 0.5 : aim > lastAim ? aim > 0.06 : aim > 0.94; lastAim = aim; }
       section.classList.toggle('is-open', inside);
+      if (!first && small && t - last < 30 && on === (inside ? picked() : -1) && t / 1000 - t0 > long * 1.2) return true; // iPhones: 30 pictures a second once the camera has arrived
       if (!first && t - last < 11) return true; // screens of 120 and more pictures a second get 60: nobody sees the difference, the fan does
       const s = t / 1000, dt = first ? 0 : Math.min(0.1, (t - last) / 1000), ease = (v: number) => (first ? 1 : 1 - Math.exp(-dt * v)), tall = upright.matches, want = inside ? picked() : -1;
       if (first || on === -2) depart(want, s, true); else if (want !== on) depart(want, s, false);
@@ -196,7 +198,9 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
       // the lamp's shadow is drawn again only when the lamp or the thing under it moves
       key.shadow.needsUpdate = first || q < 1.2 || (on >= 0 && MOVES.includes(companies[on].kind));
       film.render();
-      if (!first && t - last < 400) {
+      if (small) { // iPhones: only the camera's way counts, and fewer points come after it, not on it. 33 between two pictures is what Low Power Mode gives, and is no reason
+        if (!first && q < 1.1) { if (t - last < 400) { seen++; slow += t - last; } } else { if (seen > 20 && slow / seen > 38 && level > 0) { level--; size(); film.render(); } seen = slow = 0; }
+      } else if (!first && t - last < 400) {
         seen++; slow += t - last; const away = q < 1.1;
         if (seen === 40 || (seen === 12 && slow > 600)) { const each = slow / seen; seen = slow = 0;
           if (each > 27 && level > 0) { most = level - 1; level = Math.max(0, level - (each > 50 ? 2 : 1)); size(); wait = 0; } else if (each < 18.5 && !away) { if (++wait > 1 && level < most) { level++; size(); wait = 0; } } else wait = 0; }

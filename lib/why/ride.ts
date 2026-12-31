@@ -2,6 +2,7 @@
    is one reason: what happens to the people as they pass under it is what the words say. At the end the eye goes up,
    and the road turns out to be the handshake. Styles: app/why.css. Everything stops with the signal, when the page is left. */
 import * as T from 'three';
+import { light } from '../iphone';
 import { clamp } from '../hero/hand';
 import { crowd, FIGURE, NOISE, passHeader, play } from '../scene';
 import { along, bell, createPath, GATES, heading, LAST, POINTS, RISE, risen, smooth, TOP, UP } from './path';
@@ -99,7 +100,7 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   const sun = new T.DirectionalLight('#ffe3cf', 2.7);
   sun.position.set(-34, 40, 62);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(light() ? 1024 : 2048);
   Object.assign(sun.shadow.camera, { left: -66, right: 66, top: 50, bottom: -50, near: 10, far: 170 });
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.28;
@@ -109,7 +110,7 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   const time = { value: 0 },
     sky = new T.Mesh(
       new T.SphereGeometry(1000, 32, 24),
-      new T.ShaderMaterial({ ...SKY, uniforms: { sun: { value: sunAt }, time }, side: T.BackSide, depthWrite: false, fog: false }),
+      new T.ShaderMaterial({ ...SKY, defines: { OCTAVES: light() ? 3 : 5 }, uniforms: { sun: { value: sunAt }, time }, side: T.BackSide, depthWrite: false, fog: false }),
     ),
     shadows = new T.Mesh(new T.PlaneGeometry(500, 500), new T.ShadowMaterial({ color: '#8a3436', opacity: 0.36, fog: false }));
   sky.renderOrder = -1;

@@ -6,6 +6,7 @@ import { clamp, customerFinger, mix, solid } from '../hero/hand';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
 import { between, CX, CY, road } from '../journey/road';
 import { crowd, FIGURE, NOISE, passHeader, play } from '../scene';
+import { light } from '../iphone';
 
 type Triple = [number, number, number];
 
@@ -124,7 +125,7 @@ export function createCity(section: HTMLElement, signal: AbortSignal, lost: () =
   }
 
   const skyLook = { light: { value: 0 }, time, sun: { value: sunAt }, low: { value: [0, 0, 0] }, mid: { value: [0, 0, 0] }, high: { value: [0, 0, 0] } },
-    sky = new T.Mesh(new T.SphereGeometry(5000, 48, 32), new T.ShaderMaterial({ ...SKY, uniforms: skyLook, side: T.BackSide, depthWrite: false, fog: false }));
+    sky = new T.Mesh(new T.SphereGeometry(5000, 48, 32), new T.ShaderMaterial({ ...SKY, defines: { OCTAVES: light() ? 3 : 5 }, uniforms: skyLook, side: T.BackSide, depthWrite: false, fog: false }));
   sky.renderOrder = -1;
   sky.frustumCulled = false;
   scene.add(sky);
@@ -133,7 +134,7 @@ export function createCity(section: HTMLElement, signal: AbortSignal, lost: () =
     fill = new T.DirectionalLight('#ffd8cc', 0.7);
   sun.position.set(-420, 620, -330);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(light() ? 1024 : 2048);
   sun.shadow.radius = 4;
   sun.shadow.normalBias = 1.5;
   sun.shadow.bias = -0.0006;

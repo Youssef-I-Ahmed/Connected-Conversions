@@ -79,13 +79,13 @@ const LAST = `varying vec2 vUv;uniform sampler2D done;uniform vec2 size;uniform 
     else c+=clamp(c*4.-N.rgb-O.rgb-L.rgb-R.rgb,-.06,.06)*.16;
     c+=(rnd(gl_FragCoord.xy+fract(time)*91.)-.5)*.012;gl_FragColor=vec4(c,1.);}`;
 
-export function lens(gl: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera, few: boolean) {
+export function lens(gl: T.WebGLRenderer, scene: T.Scene, eye: T.PerspectiveCamera, few: boolean, small = false) {
   const target = (type: T.TextureDataType, filter: T.MagnificationTextureFilter, more = {}) => new T.WebGLRenderTarget(1, 1, { type, magFilter: filter, minFilter: filter, depthBuffer: false, ...more }), F = T.HalfFloatType, deep = new T.DepthTexture(1, 1, T.UnsignedIntType);
   deep.minFilter = deep.magFilter = T.NearestFilter;
-  const full = target(F, T.LinearFilter, { depthBuffer: true, samples: 4, depthTexture: deep }), shade = target(F, T.NearestFilter), calm = target(F, T.NearestFilter), half = target(F, T.LinearFilter), disc = target(F, T.LinearFilter), done = target(T.UnsignedByteType, T.LinearFilter), all = [full, shade, calm, half, disc, done];
+  const full = target(F, T.LinearFilter, { depthBuffer: true, samples: small ? 2 : 4, depthTexture: deep }), shade = target(F, T.NearestFilter), calm = target(F, T.NearestFilter), half = target(F, T.LinearFilter), disc = target(F, T.LinearFilter), done = target(T.UnsignedByteType, T.LinearFilter), all = [full, shade, calm, half, disc, done];
   const u = { sharp: { value: full.texture }, depth: { value: deep }, shade: { value: calm.texture }, half_: { value: half.texture }, disc: { value: disc.texture }, done: { value: done.texture }, near: { value: eye.near }, far: { value: eye.far }, focus: { value: 0.6 }, wide: { value: 0.03 }, lens: { value: new T.Vector4() }, size: { value: new T.Vector2(1, 1) }, small: { value: new T.Vector2(1, 1) }, time: { value: 0 } };
   const step = (fragmentShader: string, to: T.WebGLRenderTarget | null, defines = {}, own = {}) => ({ m: new T.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: { ...u, ...own }, defines, depthTest: false, depthWrite: false, blending: T.NoBlending, toneMapped: false }), to });
-  const steps = [step(SHADE, shade, { SLICES: few ? 1 : 2, STEPS: few ? 4 : 5 }), step(CALM, calm, {}, { shade: { value: shade.texture } }), step(HALF, half), step(DISC, disc, { TAPS: few ? 32 : 44 }), step(JOIN, done), step(LAST, null)], quad = new FullScreenQuad();
+  const steps = [step(SHADE, shade, { SLICES: few ? 1 : 2, STEPS: few ? 4 : 5 }), step(CALM, calm, {}, { shade: { value: shade.texture } }), step(HALF, half), step(DISC, disc, { TAPS: small ? 20 : few ? 32 : 44 }), step(JOIN, done), step(LAST, null)], quad = new FullScreenQuad();
   return {
     u,
     size(w: number, h: number) { w = Math.max(2, Math.round(w)); h = Math.max(2, Math.round(h)); const a = Math.ceil(w / 2), b = Math.ceil(h / 2); all.forEach((t) => (t === full || t === done ? t.setSize(w, h) : t.setSize(a, b))); u.size.value.set(w, h); u.small.value.set(a, b); },
