@@ -2,6 +2,8 @@
 // the corner, with this site's own mark in it. Pointing at it, a tap or Enter pours the pages out beside it, the nearest word
 // first, and the language button under it. The same idea on every site: docs/SITE-STANDARDS.md in connectedgroup-web.
 // Styles: app/header.css.
+import { motion } from './motion-config';
+
 /** the thinking of Connected Flow's waves: a menu first, three lines, and the lines are made of the logo and do what it does.
  *  The hand of the emblem, from Yousef's own picture: sleeve, palm and four fingers; the fingers draw in and reach out one after the other. */
 export const LINES = '<svg class="lines" viewBox="0 0 200 152" aria-hidden="true"><path d="M121 0L115 13Q113.5 17 110 17L51 18.7Q47 18.9 44 22L41 26L0 85V96L12 95.7Q19 95.3 23 90L55 43Q57.5 40 61 39.6L183 37.3Q185 37.2 186 35Q195 18 198.5 0Z" opacity=".5"/><g class="m" style="--p:0"><path d="M85 45.1L190 42.8L178 59.8Q174 65 167 65.2L85 67Z"/></g><g class="m" style="--p:1"><path d="M70 72.4L170.5 70.3L158.5 87.3Q154.5 92.5 147.5 92.7L70 95Z"/></g><g class="m" style="--p:2"><path d="M52 100.2L151 98.3L139 115.3Q135 120.5 128 120.7L52 122.6Z"/></g><g class="m" style="--p:3"><path d="M42 127.8L131 126L119 143Q115 148.2 108 148.4L42 149.9Z"/></g><path d="M0 101.5L13 101Q22 100.5 28 92L58 49Q60 46 63 45.5L100 44.8L90 72L70 98L50 126L45 149.8L0 150.5Z"/><path d="M75.5 69.8L200 67.4M55.5 97.6L200 94.8M35.5 125.2L200 122.2" class="slit"/></svg>';
@@ -22,8 +24,8 @@ export function iconMotion(btn: HTMLElement) {
   };
 }
 
-/** Touch screens have no hover, so the icon plays by itself every 8 seconds while ready(); keep() = something else wants it running. */
-export function playEvery8(move: (on: boolean) => void, ready: () => boolean, keep: () => boolean = () => false) {
+/** Touch screens have no hover, so the icon plays by itself every few seconds (motion.touchEvery) while ready(); keep() = something else wants it running. */
+export function playAgain(move: (on: boolean) => void, ready: () => boolean, keep: () => boolean = () => false) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
   let rest = 0;
   const play = () => {
@@ -32,7 +34,7 @@ export function playEvery8(move: (on: boolean) => void, ready: () => boolean, ke
     clearTimeout(rest);
     rest = window.setTimeout(() => keep() || move(false), 1600);
   };
-  const first = window.setTimeout(play, 1200), loop = window.setInterval(play, 8000);
+  const first = window.setTimeout(play, 1200), loop = window.setInterval(play, motion.touchEvery * 1000);
   return () => { clearTimeout(first); clearTimeout(rest); clearInterval(loop); };
 }
 
@@ -127,7 +129,7 @@ export function foldNav({host, nav, lang, mark}: Parts) {
     p.addEventListener('pointerleave', leave);
   });
   btn.addEventListener('click', click);
-  const still = matchMedia('(hover: none)').matches ? playEvery8(move, () => folded && !open, () => open) : null; // iPad
+  const still = matchMedia('(hover: none)').matches ? playAgain(move, () => folded && !open, () => open) : null; // iPad
   document.addEventListener('pointerdown', down);
   document.addEventListener('keydown', key);
   host.addEventListener('focusout', out);

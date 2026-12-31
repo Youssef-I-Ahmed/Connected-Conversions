@@ -1,6 +1,7 @@
 "use client";
 import type { CSSProperties } from "react";
 import type { Copy } from "@/i18n/en";
+import { motion } from "@/lib/motion-config";
 import { STORY } from "@/lib/subsidiaries/film/story";
 import { COMPANIES } from "@/lib/site";
 import { useStage } from "./useStage";
@@ -11,7 +12,7 @@ const CAST = STORY.map((part) => ({ ...COMPANIES.find((c) => c.id === part.id)!,
 // Connected Identity: a darker gold for words, which must be readable on white
 const inWords = (id: string, color: string) => (id === "identity" ? "#86600d" : color);
 
-/** One scroll, one company. The dots and a swipe to the side also go to one. */
+/** One scroll, one company. With a mouse the dots and a swipe to the side also go to one. */
 const stage = async (el: HTMLElement, signal: AbortSignal, plain: () => void) => {
   const [{ createFilm }, { scrolled, resting }, { startPaging }] = await Promise.all([import("@/lib/subsidiaries/film/film"), import("@/lib/subsidiaries/ring"), import("@/lib/hero/paging")]);
   if (signal.aborted) return false;
@@ -46,7 +47,8 @@ const stage = async (el: HTMLElement, signal: AbortSignal, plain: () => void) =>
     stops.go(place.y, open ? 0.8 : 1.2, !open);
   };
   (["wheel", "touchstart", "keydown"] as const).forEach((type) => addEventListener(type, () => { going = -1; }, { passive: true, signal }));
-  dots.forEach((dot, i) => dot.addEventListener("click", () => go!(i), { signal }));
+  if (motion.touchClicks || !matchMedia("(hover: none)").matches) dots.forEach((dot, i) => dot.addEventListener("click", () => go!(i), { signal }));
+  else dots.forEach((dot) => { (dot as HTMLButtonElement).disabled = true; }); // there they only show where the film is
   return true;
 };
 

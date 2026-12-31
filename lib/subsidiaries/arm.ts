@@ -7,8 +7,11 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import { clamp, mix } from '../hero/hand';
 
 /** public/assets/company-marks.json: the marks from the company logos, all with the same right ring in the same place.
-    x, y: the middle. p: path, where it stands (an SVG matrix), how strong its colour is. */
-export type Mark = { x: number; y: number; p: [string, number[], number][] };
+    x, y: the middle. p: path, where it stands (an SVG matrix), how strong its colour is, and its gradient if the logo has one there.
+    ink: the logo's own colour, where the site uses another one for the company.
+    A gradient runs from 0 to 1 along run[0] * x + run[1] * y + run[2]; a stop is its place, its colour and how much of it covers the paper. */
+type Fade = { run: number[]; stops: [number, string, number][] };
+export type Mark = { x: number; y: number; ink?: string; p: [string, number[], number, Fade?][] };
 
 const LENGTH = 520, // of the sleeve
   START = -14, // where it begins, behind the wrist
@@ -29,9 +32,24 @@ const solid = (shape: T.BufferGeometry, material: T.Material) => {
   return m;
 };
 
+/** Lays a gradient of the logo on the shape as its vertex colours, as it looks on white paper. x, y: where the path's own 0 is in the shape. */
+function lay(body: T.BufferGeometry, { run, stops }: Fade, x: number, y: number) {
+  const at = body.attributes.position,
+    out = new Float32Array(at.count * 3),
+    on = stops.map(([, hex, cover]) => new T.Color(hex).convertLinearToSRGB().lerp(new T.Color(1, 1, 1), 1 - cover)),
+    c = new T.Color();
+  for (let i = 0; i < at.count; i++) {
+    const t = run[0] * (at.getX(i) - x) + run[1] * (y - at.getY(i)) + run[2],
+      k = Math.max(1, stops.findIndex(([place], n) => n === stops.length - 1 || t < place)),
+      from = stops[k - 1][0];
+    c.copy(on[k - 1]).lerp(on[k], clamp((t - from) / (stops[k][0] - from))).convertSRGBToLinear().toArray(out, i * 3);
+  }
+  body.setAttribute('color', new T.BufferAttribute(out, 3));
+}
+
 /** A mark as solids, 150 wide, standing upright around 0. One geometry for each path, with the strength of its colour. */
 export function solids({ x, y, p }: Mark): [T.BufferGeometry, number][] {
-  return p.map(([d, [a, b, c, e, f, g], strong]) => {
+  return p.map(([d, [a, b, c, e, f, g], strong, fade]) => {
     const path = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`).paths[0],
       place = (line: T.Vector2[]) => {
         const out: T.Vector2[] = [];
@@ -49,9 +67,13 @@ export function solids({ x, y, p }: Mark): [T.BufferGeometry, number][] {
         return s;
       }),
       back = strong < 0.5, // the palest parts run under the others
-      body = new T.ExtrudeGeometry(shapes, { depth: back ? 6.4 : 8, bevelEnabled: true, bevelThickness: 0.7, bevelSize: 0.35, bevelOffset: -0.35, bevelSegments: 3 });
+      // bevelOffset stays 0: the face is then the outline of the logo itself. Drawn in (it was -0.35), the outline crosses itself at sharp ends,
+      // and three fills the bend beside them with a straight edge: the broken end of the right ring in Potential, Capital and Flow
+      body = new T.ExtrudeGeometry(shapes, { depth: back ? 6.4 : 8, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.05, bevelOffset: 0, bevelSegments: 2 });
     body.translate(0, 0, back ? -3.6 : -4);
-    return [toCreasedNormals(body, 0.3), strong];
+    const done = toCreasedNormals(body, 0.3);
+    if (fade) lay(done, fade, f - x, y - g);
+    return [done, strong];
   });
 }
 

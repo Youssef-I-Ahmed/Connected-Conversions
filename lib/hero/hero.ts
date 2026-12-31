@@ -2,6 +2,7 @@
    fingers close, and the light runs from the grip along the whole loop; the next stands it up as the building.
    Styles: app/hero.css. Everything stops with the signal, when the page is left. */
 import { clamp, createHand, smooth } from './hand';
+import { motion } from '../motion-config';
 import { pageTop } from './stops';
 
 /** hero: the section that sticks. track: the long box around it. stage: where the drawing goes. Null without WebGL. */
@@ -173,7 +174,7 @@ export function createHero(track: HTMLElement, stage: HTMLElement, signal: Abort
     if (document.hidden || scrollY >= 4 || document.querySelector('.header[data-menu]')) return;
     call = performance.now();
     wake();
-  }, 5000);
+  }, matchMedia('(hover: none)').matches ? motion.touchEvery * 1000 : 5000);
   let later = 0;
   addEventListener(
     'resize',

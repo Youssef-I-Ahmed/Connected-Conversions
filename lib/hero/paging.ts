@@ -12,5 +12,7 @@ export function startPaging(sheet: HTMLElement, signal: AbortSignal) {
     cancelAnimationFrame(raf);
     lenis.destroy();
   });
-  return createStops(lenis, sheet, signal);
+  const stops = createStops(lenis, sheet, signal);
+  stops.oneByOne(() => false); // a scene plays to its end before a scroll takes the next one
+  return stops;
 }

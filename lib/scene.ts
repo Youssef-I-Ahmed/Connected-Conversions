@@ -44,6 +44,10 @@ export function passHeader(section: HTMLElement, words: Iterable<HTMLElement>) {
   }
 }
 
+/** How many points a phone's picture has for each of its own: up to SHARP; play() goes down a step when the phone can't keep up. */
+export const SHARP = 2.5;
+const PLAIN = 1.5;
+
 type Play = {
   section: HTMLElement;
   canvas: HTMLCanvasElement;
@@ -52,7 +56,8 @@ type Play = {
   signal: AbortSignal;
   /** the graphics gave up later on */
   lost: () => void;
-  size: () => void;
+  /** sharp: the most points for each of the screen's own, on phones */
+  size: (sharp: number) => void;
   /** draws one picture; true while it is still on its way somewhere */
   draw: (time: number) => boolean;
 };
@@ -61,13 +66,26 @@ type Play = {
 export function play({ section, canvas, gl, scenes, signal, lost, size, draw }: Play) {
   let raf = 0,
     resting = 0,
-    near = false;
+    near = false,
+    sharp = SHARP,
+    before = 0,
+    slow = 0;
   const wake = () => {
     if (!raf && near && !document.hidden && !signal.aborted) raf = requestAnimationFrame(frame);
   };
   function frame(time: number) {
     raf = 0;
-    const moving = draw(time);
+    const moving = draw(time),
+      took = time - before;
+    before = moving ? time : 0;
+    // twenty slow pictures more than quick ones: fewer points, once and for all
+    if (moving && took < 400) slow = Math.max(0, slow + (took > 30 ? 1 : -1));
+    if (slow > 20 && sharp > PLAIN) {
+      sharp -= 0.5;
+      slow = 0;
+      size(sharp);
+      draw(time);
+    }
     clearTimeout(resting);
     if (moving) wake();
     else resting = window.setTimeout(wake, 22);
@@ -79,7 +97,7 @@ export function play({ section, canvas, gl, scenes, signal, lost, size, draw }: 
       wake();
     }),
     sized = new ResizeObserver(() => {
-      size();
+      size(sharp);
       wake();
     });
   canvas.addEventListener('webglcontextlost', lost, { signal });
@@ -102,7 +120,7 @@ export function play({ section, canvas, gl, scenes, signal, lost, size, draw }: 
     });
     gl.dispose();
   });
-  size();
+  size(sharp);
   draw(performance.now()); // the slow first picture, before anyone looks
   seen.observe(section);
   sized.observe(canvas);

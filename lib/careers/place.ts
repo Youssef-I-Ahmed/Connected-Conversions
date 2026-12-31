@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { clamp, mix, smooth } from '../hero/hand';
 import { FINGERS, LOOP, PALE } from '../hero/hand-data';
+import { motion } from '../motion-config';
 import { between, CX, CY } from '../journey/road';
 import { NOISE, passHeader, play } from '../scene';
 
@@ -165,6 +166,7 @@ export function createPlace(section: HTMLElement, signal: AbortSignal, lost: () 
     TO = [[4, 5, 0], [2, 0, 2], [heart[0] + 1, 1.5, heart[1] - 3], [0, 0, 2]].map((p) => new T.Vector3(...p)),
     ASIDE = [0.12, 0.21, 0.2, 0.2], // how far the picture gives way to the words
     BACK = [1, 1.45, 1.15, 1.55]; // phones stand further off
+  const again = matchMedia('(hover: none)').matches ? motion.touchEvery : 8;
   let last = 0,
     shown = -1,
     first = true,
@@ -173,11 +175,11 @@ export function createPlace(section: HTMLElement, signal: AbortSignal, lost: () 
   const from = new T.Vector3(),
     to = new T.Vector3();
 
-  function size() {
+  function size(sharp: number) {
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
     if (!W || !H) return;
-    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? 2 : 1.5));
+    gl.setPixelRatio(Math.min(devicePixelRatio, upright.matches ? sharp : 1.5));
     gl.setSize(W, H, false);
     eye.aspect = W / H;
     eye.fov = upright.matches ? 58 : 38;
@@ -229,9 +231,9 @@ export function createPlace(section: HTMLElement, signal: AbortSignal, lost: () 
     const lit = smooth(1.5, 2, at);
     light.material.uniforms.on.value = lit;
     ring.on.value = lit * (1 - 0.75 * smooth(2.7, 3, at));
-    // you are in: it goes through everyone, and again every eight seconds
+    // you are in: it goes through everyone, and again every eight seconds, on touch screens as often as everything else
     if (at < 2.93) done = t;
-    shared.wave.value = done === t ? -99 : (((t - done) / 1000) % 8) * 38 - 8;
+    shared.wave.value = done === t ? -99 : (((t - done) / 1000) % again) * 38 - 8;
     gl.render(scene, eye);
     return Math.abs(aim - at) > 0.0008;
   }

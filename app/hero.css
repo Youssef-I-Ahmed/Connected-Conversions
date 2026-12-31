@@ -7,7 +7,8 @@
 .hero h1 { font-size: calc(56 * var(--u)); font-weight: 700; line-height: 1.107; letter-spacing: -.02em; text-transform: uppercase; }
 .hero-sub { margin-top: calc(23 * var(--u)); font-size: calc(24 * var(--u)); line-height: 1.46; text-transform: uppercase; color: #7a565b; }
 .hero .btn { display: inline-flex; align-items: center; justify-content: center; height: calc(46 * var(--u)); min-height: 40px; margin-top: calc(33 * var(--u)); padding: 0 calc(16 * var(--u)); border-radius: 10px; font-size: max(13px, calc(15 * var(--u))); font-weight: 400; white-space: nowrap; transition: background-color .25s, scale .3s cubic-bezier(.34,1.56,.64,1); }
-.hero .btn:is(:hover, :focus-visible) { background: #6d1c26; }
+.hero .btn:focus-visible { background: #6d1c26; }
+@media (hover: hover) { .hero .btn:hover { background: #6d1c26; } }
 :lang(ar) .hero h1 { line-height: 1.35; }
 /* the building fills the right of the picture, so on desktop the Arabic text keeps the open sky on the left, aligned right:
    a little smaller and further out than the English, or its right edge would lie on the building */

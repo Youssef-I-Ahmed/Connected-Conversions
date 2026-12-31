@@ -25,8 +25,12 @@ export function Footer({ lang }: { lang: Lang }) {
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     addEventListener("resize", fit);
+    // the page's lower corners: square as long as they lie on the edge of the screen
+    const main = el.parentElement!.querySelector<HTMLElement>(":scope > main");
+    const lift = () => main?.style.setProperty("--lift", `${Math.round(Math.min(28, Math.max(0, innerHeight - main.getBoundingClientRect().bottom)))}px`);
+    if (motion.footerReveal) { lift(); addEventListener("scroll", lift, { passive: true }); addEventListener("resize", lift); }
     const stop = motion.footerWord && !matchMedia("(prefers-reduced-motion: reduce)").matches ? logoLetters(el) : undefined;
-    return () => { ro.disconnect(); removeEventListener("resize", fit); stop?.(); };
+    return () => { ro.disconnect(); removeEventListener("resize", fit); removeEventListener("scroll", lift); removeEventListener("resize", lift); stop?.(); };
   }, []);
 
   const toTop = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

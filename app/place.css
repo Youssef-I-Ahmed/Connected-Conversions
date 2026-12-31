@@ -40,9 +40,9 @@
   .place p.place-lead { font-size: 17px; }
   :lang(ar) .place p { line-height: 1.62; }
   .moves .place:not(.is-plain) {
-    .place-stage::before, &:dir(rtl) .place-stage::before { background: linear-gradient(rgb(247 228 221 / .92) 4%, transparent 17%), linear-gradient(transparent 38%, rgb(247 228 221 / .95) 62%); }
+    .place-stage::before, &:dir(rtl) .place-stage::before { background: linear-gradient(rgb(247 228 221 / .92) 4%, transparent 17%), linear-gradient(transparent 33%, rgb(247 228 221 / .95) 57%); }
     .place-stops { left: 24px; right: 24px; width: auto; align-items: end; }
-    .place-stop { padding: 0 0 34px; }
+    .place-stop { padding: 0 0 calc(34px + 5svh); }
   }
 }
 @media (min-width: 600px) and (max-width: 900px) and (max-aspect-ratio: 1/1) {
@@ -57,7 +57,7 @@
   .place-close { font-size: 21px; }
   .place p { font-size: 13.5px; line-height: 1.4; }
   .place p.place-lead { font-size: 15px; }
-  .moves .place:not(.is-plain) .place-stop { padding-bottom: 22px; }
+  .moves .place:not(.is-plain) .place-stop { padding-bottom: calc(22px + 3svh); }
 }
 /* a phone on its side */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {

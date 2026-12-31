@@ -57,8 +57,8 @@
   .ring-company img { height: 74px; }
   .moves .ring:not(.is-plain) {
     .ring-title { top: calc(76px + 2svh); }
-    .ring-words { width: 100%; padding: 0 24px 22px; justify-content: flex-end; }
-    .ring-words::before { inset: auto 0 calc(100svh - 100lvh); height: calc(400px + 100lvh - 100svh); background: linear-gradient(transparent, rgb(255 226 212 / .94) 42%); }
+    .ring-words { width: 100%; padding: 0 24px calc(22px + 6svh); justify-content: flex-end; }
+    .ring-words::before { inset: auto 0 calc(100svh - 100lvh); height: calc(400px + 6svh + 100lvh - 100svh); background: linear-gradient(transparent, rgb(255 226 212 / .94) 42%); }
     .ring-label { font-size: 17px; }
     .ring-list { grid-template-columns: 1fr; }
     .ring-company h2 { font-size: min((100vw - 48px) / 14, 42px); }

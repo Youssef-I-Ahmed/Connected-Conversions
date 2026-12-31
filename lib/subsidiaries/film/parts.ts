@@ -3,8 +3,8 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 export type Parts = [T.BufferGeometry, number][];
-/** what a thing carries: the company's colour and its mark */
-export type Brand = { color: string; parts: Parts };
+/** what a thing carries: the company's colour and its mark. ink: the colour of the mark itself */
+export type Brand = { color: string; ink: string; parts: Parts };
 
 type Opt = { map?: T.Texture; rough?: number; metal?: number; side?: T.Side; bump?: T.Texture; clear?: number };
 export const mat = (color: string, { map, rough = 0.7, metal = 0, side = T.FrontSide, bump, clear = 0 }: Opt = {}) =>
@@ -53,17 +53,27 @@ export const DARK = () => mat('#2a1a1a', { rough: 0.45 });
 export const PAPER = () => mat('#fffdf9', { rough: 0.9 });
 export const WHITE = () => mat('#fbf6f1', { rough: 0.6 });
 
+/** The gradient of a logo for its white version: white where the logo has its own colour, the ground showing through where it is paler. */
+function turned(shape: T.BufferGeometry, ink: string) {
+  const from = shape.attributes.color, out = shape.clone(), to = new Float32Array(from.count * 3), c = new T.Color(), own = new T.Color(ink), light = (x: T.Color) => x.r * 0.3 + x.g * 0.59 + x.b * 0.11, base = light(own);
+  let most = 0.01;
+  for (let i = 0; i < from.count; i++) most = Math.max(most, light(c.fromBufferAttribute(from, i)) - base);
+  for (let i = 0; i < from.count; i++) { const k = Math.max(0, (light(c.fromBufferAttribute(from, i)) - base) / most); c.set('#ffffff').lerp(own, k).toArray(to, i * 3); }
+  out.setAttribute('color', new T.BufferAttribute(to, 3));
+  return out;
+}
 /** white or in its colour; flat like print, or solid. size: metres wide. */
-export function mark({ color, parts }: Brand, size: number, { white = false, deep = 0.12, solid = false } = {}) {
+export function mark({ ink, parts }: Brand, size: number, { white = false, deep = 0.12, solid = false } = {}) {
   const g = new T.Group(), k = size / 150;
   parts.forEach(([shape, strong], i) => {
-    const c = new T.Color(white ? '#ffffff' : color).convertLinearToSRGB();
-    if (!white && strong < 1) c.lerp(new T.Color(1, 1, 1), 1 - strong);
+    const own = !!shape.attributes.color; // a gradient of the logo
+    const c = new T.Color(white || own ? '#ffffff' : ink).convertLinearToSRGB();
+    if (!white && !own && strong < 1) c.lerp(new T.Color(1, 1, 1), 1 - strong);
     c.convertSRGBToLinear();
     const m = solid
-      ? new T.MeshPhysicalMaterial({ color: c, roughness: 0.45, specularIntensity: 0.15 })
-      : new T.MeshBasicMaterial({ color: c, transparent: white && strong < 1, opacity: white && strong < 1 ? 0.45 + strong * 0.4 : 1 });
-    const o = new T.Mesh(shape, m);
+      ? new T.MeshPhysicalMaterial({ color: c, roughness: 0.45, specularIntensity: 0.15, vertexColors: own })
+      : new T.MeshBasicMaterial({ color: c, vertexColors: own, transparent: white && !own && strong < 1, opacity: white && !own && strong < 1 ? 0.45 + strong * 0.4 : 1 });
+    const o = new T.Mesh(white && own ? turned(shape, ink) : shape, m);
     o.position.z = i * 0.25; o.castShadow = solid; g.add(o);
   });
   g.scale.set(k, k, k * deep);

@@ -4,6 +4,7 @@
    Styles: app/film.css, on top of app/ring.css. Everything stops with the signal, when the page is left. */
 import * as T from 'three';
 import { clamp, mix, smooth } from '../../hero/hand';
+import { motion } from '../../motion-config';
 import { play } from '../../scene';
 import { solids, type Mark } from '../arm';
 import { scrolled } from '../ring';
@@ -104,7 +105,7 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
   gl.toneMapping = T.NoToneMapping; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), eye = new T.PerspectiveCamera(30, 1, 0.05, 90);
   room(scene);
-  const brands = companies.map((c) => ({ color: c.color, parts: solids(drawings[c.id]) })), shots = new Map<Kind, Shot>();
+  const brands = companies.map((c) => ({ color: c.color, ink: drawings[c.id].ink ?? c.color, parts: solids(drawings[c.id]) })), shots = new Map<Kind, Shot>();
   const things = companies.map(({ kind }, i) => {
     const x = MAKE[kind](brands[i]), p = PLACE[kind], view = x.view, put = (q: V): V => [q[0] + p.x, q[1] + p.y, q[2] + p.z];
     x.group.position.set(p.x, p.y, p.z); x.group.rotation.y = p.turn ?? 0; x.group.scale.setScalar(p.big ?? 1); scene.add(x.group);
@@ -137,7 +138,7 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
   let down: { x: number; y: number } | null = null; // a swipe to the side takes the next company
   cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; }, { signal });
   cv.addEventListener('pointercancel', () => { down = null; }, { signal });
-  cv.addEventListener('pointerup', (e) => { if (!down) return; const x = e.clientX - down.x, y = e.clientY - down.y; down = null; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(y) && section.classList.contains('is-open')) pick?.((picked() + (x < 0 ? 1 : N - 1)) % N); }, { signal });
+  cv.addEventListener('pointerup', (e) => { if (!down || (e.pointerType !== 'mouse' && !motion.touchClicks)) return; const x = e.clientX - down.x, y = e.clientY - down.y; down = null; if (Math.abs(x) > 36 && Math.abs(x) > Math.abs(y) && section.classList.contains('is-open')) pick?.((picked() + (x < 0 ? 1 : N - 1)) % N); }, { signal });
 
   /* The camera's state is ten numbers: eye, which way it looks (round, up) and how far, picture height at the subject, 1/focus, how far the subject stands aside, softness. A trip takes them
      from where they are, with the speed they have, to the next shot, and arrives without speed: also when it is interrupted on the way. */
@@ -154,7 +155,7 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
     long = clamp(1.7 + d * 0.33 + Math.abs(to[3] - from[3]) * 0.62, 2.3, 4.6) / LOOK.pace; rise = Math.max(0, 1.62 - (from[1] + to[1]) / 2) * smooth(1, 3, d); // over the chairs, not through them
   };
   /* how many points the picture has: it starts in the middle, goes up a step while the machine keeps up without effort, and down when it does not; a step that was too much is not tried again */
-  const own = devicePixelRatio, SHARP = upright.matches ? [Math.min(own, 1), Math.min(own, 1.35), Math.min(own, 1.75), Math.min(own, 2.2)] : [Math.min(own, 0.85), Math.min(own, 1.1), Math.min(Math.max(own, 1.25), 1.5), Math.min(Math.max(own * 1.25, 1.5), 1.9)];
+  const own = devicePixelRatio, SHARP = upright.matches ? [Math.min(own, 1.5), Math.min(own, 1.75), Math.min(own, 2), Math.min(own, 2.5)] : [Math.min(own, 0.85), Math.min(own, 1.1), Math.min(Math.max(own, 1.25), 1.5), Math.min(Math.max(own * 1.25, 1.5), 1.9)];
   let level = 2, most = 3, wait = 0; key.shadow.autoUpdate = false;
   const size = () => { W = cv.clientWidth || 1; H = cv.clientHeight || 1; const r = SHARP[level]; gl.setPixelRatio(r); gl.setSize(W, H, false); film.size(W * r, H * r); eye.aspect = W / H; };
 
@@ -175,7 +176,8 @@ export async function createFilm(section: HTMLElement, { companies, picked, pick
       lamp = lamp1.map((b, k) => mix(lamp0[k], b, smooth(0, 1, q)));
       mouse.nx += (mouse.x * LOOK.follow - mouse.nx) * ease(1.8); mouse.ny += (mouse.y * LOOK.follow - mouse.ny) * ease(1.8);
       section.classList.toggle('is-moving', q <= 0.72 && on >= 0);
-      things.forEach((x, i) => { const near = i === on; x.on += clamp((near && q > (x.kind === 'contract' ? 0.7 : 0.55) ? 1 : 0) - x.on, -dt * 0.9, dt * 0.5);
+      things.forEach((x, i) => { const near = i === on; // a thing starts when the camera is there, not on the way
+        x.on += clamp((near && q > 0.86 ? 1 : 0) - x.on, -dt * 0.9, dt * 0.75);
         if (x.kind === 'contract') x.move(x.on, s); else if (x.kind === 'screen' || x.view) x.move(1, s); });
       // the hand goes with the pen
       { const pen = signing.pen!, enter = smooth(0, 0.62, signing.on); writer.group.visible = pen.visible = enter > 0.001; pen.position.addScaledVector(X, -0.75 * (1 - enter));

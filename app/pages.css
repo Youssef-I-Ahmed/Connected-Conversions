@@ -102,7 +102,7 @@ main { display: block; }
 .connect-info li { display: flex; align-items: center; gap: calc(14 * var(--u)); }
 .connect-info li:last-child { font-size: .57em; letter-spacing: 0; font-weight: 600; }
 .connect-info a { word-spacing: .08em; }
-.connect-info a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; }
+@media (hover: hover) { .connect-info a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .18em; } }
 .connect-info svg { flex: none; width: calc(24 * var(--u)); fill: currentColor; }
 .connect-info span { padding-block: .375em; line-height: 1.5; text-wrap: balance; } /* one line is as tall as the others, two stay together */
 @supports (animation-timeline: view()) {
