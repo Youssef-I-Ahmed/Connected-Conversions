@@ -68,6 +68,12 @@ export const risen = (at: number) => {
   return smooth(LAST - 0.68, LAST, at);
 };
 
+/** How far along the road the ride has come, 0 to 1: at a stop, its arch */
+export const reached = (at: number) => {
+  const i = Math.min(LAST - 2, Math.floor(at));
+  return at < LAST - 1 ? mix(GATES[i], GATES[i + 1], at - i) : GATES[LAST - 1] + 0.2 * smooth(LAST - 1, LAST - 0.4, at);
+};
+
 /** tall: an upright screen. over: the last place, straight above the logo. Returns a function that puts the eye at a stop, or between two. */
 export function createPath(tall: boolean, over: Vector3) {
   const eyes: Vector3[] = [],
@@ -76,8 +82,7 @@ export function createPath(tall: boolean, over: Vector3) {
     middle = new Vector3(0, over.y, 0);
   for (let n = 0; n <= LAST * EACH; n++) {
     const at = n / EACH,
-      i = Math.min(LAST - 2, Math.floor(at)),
-      s = (at < LAST - 1 ? mix(GATES[i], GATES[i + 1], at - i) : GATES[LAST - 1] + 0.2 * smooth(LAST - 1, LAST - 0.4, at)) - BACK,
+      s = reached(at) - BACK,
       here = along(s),
       gate = along(s + BACK);
     // a little behind and above the people, looking through the next arch

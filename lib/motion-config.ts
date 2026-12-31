@@ -21,6 +21,7 @@ export const motion = {
   navStays: ['about', 'subsidiaries', 'why-us', 'careers', 'connect'] as string[], // desktop: on these pages the header stays whole all the way down
   navHide: false, // phones: true = the whole header leaves on the way down and returns on the way up. false = only the logo leaves, the menu button stays, on every page
   footerReveal: true, // the page lifts off the footer
+  footerWaits: 0.7, // the footer comes only after the page's last scene has ended and stood for so many seconds; a scroll before that does nothing. 0 = at once
   footerWord: true, // the big footer word: the letter under the mouse is dressed as the logo; on phones by itself (touchEvery)
   nameColors: true, // company names in the footer take their own colour
   handCursor: true, // the hand from the emblem as the mouse pointer
