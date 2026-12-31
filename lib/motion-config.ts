@@ -17,6 +17,7 @@ export const motion = {
   foldMark: 'lines' as 'lines' | 'bars' | 'hand', // what that button shows: 'lines' = a menu icon of the hand, its fingers tapping for as long as it is open (as the waves run on Connected Flow), 'bars' = a menu icon of four stripes drawn from the hand, 'hand' = the hand of the emblem itself
   menuIcon: true, // the phone's menu button shows the same moving icon as the desktop's (it plays by itself: touchEvery) and turns into the X when open. false = three plain lines
   smallMenu: true, // the phone menu is a small card that drops out under the round button, with the language beside the button and the page still in view, as on Connected Flow and Connected Identity. false = the menu over the whole screen
+  menuRail: true, // a moving drawing beside the links of the small phone menu: the logo's hand holds the arm at the current page, its fingers opening and closing every touchEvery seconds (lib/menu-rail.ts). false = links only
   navStays: ['about', 'subsidiaries', 'why-us', 'careers', 'connect'] as string[], // desktop: on these pages the header stays whole all the way down
   navHide: false, // phones: true = the whole header leaves on the way down and returns on the way up. false = only the logo leaves, the menu button stays, on every page
   footerReveal: true, // the page lifts off the footer
