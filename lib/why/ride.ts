@@ -32,10 +32,10 @@ const SKY = {
 /* The people: small standing figures that always face the eye. They never leave the road, and they travel with the visitor
    (ride: how far that is), so what an arch does to them is seen as they pass it, and the way back undoes it.
    seed: place on the road, size, side, character */
-const PEOPLE = `attribute vec4 seed;uniform sampler2D road;uniform float time,ride,flat_,gate[6];varying float vOn,vShine,vAlpha;varying vec2 vAt;invariant gl_Position;
+const PEOPLE = `attribute vec4 seed;uniform sampler2D road;uniform float time,ride,moved,flat_,gate[6];varying float vOn,vShine,vAlpha;varying vec2 vAt;invariant gl_Position;
   vec3 spot(float s,out vec2 n){float f=clamp(s,0.,1.)*511.,a=min(510.,floor(f));vec3 p=texelFetch(road,ivec2(int(a),0),0).xyz,q=texelFetch(road,ivec2(int(a)+1,0),0).xyz;vec2 d=normalize(q.xy-p.xy);n=vec2(-d.y,d.x);return mix(p,q,f-a);}
   void main(){
-    float s=fract(seed.x+ride+time*.009);vec2 n;vec3 c=spot(s,n);
+    float s=fract(seed.x+moved);vec2 n;vec3 c=spot(s,n);
     // 1 lights them; at 2 the wrong ones go dark again, and are gone before the next arch
     float lit=smoothstep(gate[0]-.012,gate[0]+.012,s),wrong=seed.w<.34?1.:0.,off=wrong*smoothstep(gate[1]-.008,gate[1]+.012,s),gone=wrong*smoothstep(gate[1]+.02,gate[1]+.05,s);
     // 4 sets them in three clear lanes; past 5 they shine, past 6 they grow
@@ -49,17 +49,26 @@ const PEOPLE = `attribute vec4 seed;uniform sampler2D road;uniform float time,ri
     // a little nearer for the depth test only: the road must not cut the light at their feet
     vec4 nearer=projectionMatrix*vec4(mv.xy,min(mv.z+.7,-.4),1.);gl_Position.z=nearer.z/nearer.w*gl_Position.w;}`;
 
-/** Rows of three across the road, a little out of step, so that nobody walks through anybody. */
+/** Rows of three across the road, a little out of step, so that nobody walks through anybody.
+    order(moved): puts the furthest along first, so that the soft edge of a near one lies over those behind. moved: as in the shader */
 function walkers(count: number) {
   const figures = crowd(count),
     seed = figures.attributes.seed as T.InstancedBufferAttribute,
-    rows = Math.ceil(count / 3);
-  for (let i = 0; i < count; i++) {
-    const lane = i % 3;
-    seed.setX(i, (Math.floor(i / 3) + lane / 3 + 0.3 * seed.getX(i)) / rows);
-    seed.setZ(i, (lane + 0.2 + 0.6 * seed.getZ(i)) / 3);
-  }
-  return figures;
+    rows = Math.ceil(count / 3),
+    all = Array.from({ length: count }, (_, i) => {
+      const lane = i % 3;
+      return [(Math.floor(i / 3) + lane / 3 + 0.3 * seed.getX(i)) / rows, seed.getY(i), (lane + 0.2 + 0.6 * seed.getZ(i)) / 3, seed.getW(i)];
+    }).sort((a, b) => b[0] - a[0]);
+  let from = -1;
+  const order = (moved: number) => {
+    const end = 1 - (((moved % 1) + 1) % 1), // whoever began here is at the end of the road now
+      first = Math.max(0, all.findIndex((one) => one[0] < end));
+    if (first === from) return;
+    from = first;
+    all.forEach((_, i) => seed.setXYZW(i, ...(all[(first + i) % count] as [number, number, number, number])));
+    seed.needsUpdate = true;
+  };
+  return { figures, order };
 }
 
 /** section: the long box. Its .why-stage sticks, and holds the canvas and one .why-stop for each arch and one for the end.
@@ -179,8 +188,9 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
   spots.needsUpdate = true;
   const flat = { value: 0 },
     ride = { value: 0 },
-    uniforms = { road: { value: spots }, time, ride, flat_: flat, gate: { value: GATES } },
-    figures = walkers(upright.matches ? 330 : 480),
+    moved = { value: 0 }, // with the visitor, and a slow walk of their own
+    uniforms = { road: { value: spots }, time, ride, moved, flat_: flat, gate: { value: GATES } },
+    { figures, order } = walkers(upright.matches ? 330 : 480),
     // first the bodies, and the nearer one hides the one behind; then the light round them and the shadow at their feet
     bodies = new T.ShaderMaterial({ vertexShader: PEOPLE, fragmentShader: FIGURE.replace('if(a<.01)', 'if(core*vAlpha<.99)'), uniforms }),
     lights = new T.ShaderMaterial({ vertexShader: PEOPLE, fragmentShader: FIGURE, uniforms, transparent: true, depthWrite: false });
@@ -240,6 +250,8 @@ export function createRide(section: HTMLElement, road: Road, signal: AbortSignal
       up = risen(at);
     path(at, eye.position, eye.quaternion);
     ride.value = reached(at) - GATES[0];
+    moved.value = (ride.value + time.value * 0.009 + 1) % 1;
+    order(moved.value);
     eye.position.z += Math.sin(t * 0.0012) * 0.1 * (1 - up);
     sky.position.copy(eye.position);
     fog.near = 50 + up * 800;

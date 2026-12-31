@@ -13,7 +13,7 @@ float cloud(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+
 export const FIGURE = `uniform float flat_;varying float vOn,vShine,vAlpha;varying vec2 vAt;
   void main(){
     float head=length(vAt-vec2(0.,.3))-.15,body=length(vec2(vAt.x,vAt.y-clamp(vAt.y,-.31,-.09)))-.185;
-    float d=mix(min(head,body),length(vAt)-.3,flat_),w=fwidth(d),core=1.-smoothstep(-w,w,d),halo=exp(-max(d,0.)*mix(11.,8.,vShine))*(.2+.26*vShine)*(1.-.5*flat_)*vOn*(1.-smoothstep(.75,1.,length(vAt)));
+    float d=mix(min(head,body),length(vAt)-.3,flat_),w=max(fwidth(d),.001),core=1.-smoothstep(-w,w,d),halo=exp(-max(d,0.)*mix(11.,8.,vShine))*(.2+.26*vShine)*(1.-.5*flat_)*vOn*(1.-smoothstep(.75,1.,length(vAt)));
     vec3 c=mix(vec3(.45,.13,.17),mix(vec3(1.,.93,.88),vec3(1.,.985,.94),vShine),vOn);c*=1.-.1*smoothstep(-.1,.14,vAt.x)*core*(1.-flat_);
     float foot=(1.-smoothstep(.1,.34,length((vAt-vec2(.05,-.5))*vec2(1.,3.6))))*.34*(1.-flat_)*(1.-core);
     float a=max(core,halo);c=mix(c,vec3(.27,.04,.07),foot/(foot+a+.001));a=max(a,foot)*vAlpha;if(a<.01)discard;gl_FragColor=vec4(c,a);}`;
