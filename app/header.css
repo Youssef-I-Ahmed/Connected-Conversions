@@ -134,3 +134,11 @@
   .header.mini[data-menu] .lang-mini { opacity: 1; visibility: visible; scale: 1; transition: scale .5s cubic-bezier(.22,1,.36,1), opacity .3s, visibility 0s; }
 }
 @media (prefers-reduced-motion: reduce) { .header.mini nav, .header.mini nav a, .header.mini .lang-mini { transition: none !important; } }
+
+/* ===== Phones: the drawing beside the links of the small menu (switch: menuRail; lib/menu-rail.ts). The words move over to give it room. ===== */
+@media (max-width: 767px) {
+  .header.mini nav[data-rail] { min-width: 208px; padding-inline-start: 50px; }
+  .header.mini nav[data-rail] a { padding-inline: 16px; }
+  .menu-rail { position: absolute; top: 0; inset-inline-start: 0; max-width: none; pointer-events: none; }
+  [dir="rtl"] .menu-rail { transform: scaleX(-1); }
+}
